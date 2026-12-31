@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,estimateCounts,metrics,combinedReport,illustrate}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,illustrate})')
+const {readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -97,13 +97,19 @@ test('Only positive integer epoch counts up to 10000 are accepted',()=>{
  for(const n of [0,-1,2.5,NaN,10001])assert.throws(()=>illustrate(.9,n))
  assert.deepEqual(illustrate(.9,20),illustrate(.9,20))
 })
-test('All chart exports include the illustration label',()=>{
+test('Charts contain only plot elements, axis labels and legends',()=>{
  const src=readFileSync(new URL('./index.html',import.meta.url),'utf8')
  const plot=runInNewContext(src.slice(src.indexOf('function chartSVG('),src.indexOf('let historyData'))+';chartSVG')
  for(const kind of ['accuracy','loss'])for(const small of [true,false])for(const n of [1,100,500]){
   const svg=plot(kind,illustrate(.9678,n)[kind],small)
-  assert.match(svg,/Illustrative/)
-  assert.match(svg,/Not measured training data/)
+  assert.doesNotMatch(svg,/illustrative|not measured|hypothetical|estimated/i)
+  assert.match(svg,/>Epochs</)
+  for(const name of ['Training','Validation','Testing'])assert.ok(svg.includes('>'+name+' '+(kind==='accuracy'?'Accuracy':'Loss')+'<'))
   assert.doesNotMatch(svg,/NaN|Infinity/)
  }
+})
+
+test('Clipboard contains only the table header and data rows',()=>{
+ const rows=[['Accuracy','Overall','95.0000%'],['Recall','Macro','94.9800%']]
+ assert.equal(tableText(rows),'Metric\tScope\tResult\nAccuracy\tOverall\t95.0000%\nRecall\tMacro\t94.9800%')
 })
