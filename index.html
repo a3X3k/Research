@@ -3,107 +3,394 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Classification scores from accuracy</title>
+<meta name="description" content="Estimate classification scores or calculate exact metrics from binary, multiclass and multilabel predictions in your browser.">
+<title>Metric Atlas · Classification metrics</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7fb;color:#142744;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main{width:min(790px,94%);margin:clamp(26px,8vh,90px) auto}
-h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;margin:0 0 24px}
-label{display:block;font-weight:650;margin-bottom:6px}
-input{font:inherit;color:inherit;background:#fff;border:1px solid #bccae0;border-radius:9px;padding:10px 14px}
-#accuracy{width:210px;max-width:100%;font-size:21px;font-weight:600}
-input:focus{outline:3px solid #7299fa;outline-offset:2px}
-small,p{color:#50617a;font-size:14px}
-small{display:block;margin-top:6px}
-section{margin-top:26px;background:white;border:1px solid #dae2ef;border-radius:14px;overflow:hidden;box-shadow:0 5px 20px #20355508}
-h2{font-size:19px;margin:0 0 4px}
-p{margin:0}
-.intro{padding:20px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;text-align:right}
-th,td{padding:14px 16px;border-block:1px solid #e3e9f2;white-space:nowrap}
-th{font-size:14px;background:#eff4fc;color:#344a6a}
-td{font-size:clamp(14px,3vw,22px);color:#174da7;font-weight:650}
-th,td{text-align:center}
-@media(max-width:450px){th,td{padding:12px 3px;font-size:13px}}
-#error{color:#a32b17;margin-top:10px}
-@media(max-width:650px){.intro{padding:14px}h2{font-size:17px}main{width:96%}h1,label,#accuracy,small,#error{margin-left:8px}}
+:root{font:16px/1.55 system-ui,sans-serif;color:#172f38;background:#f3f6f6;font-variant-numeric:tabular-nums;--green:#00695e;--edge:#d7e1e1}
+body,h1,h2,p{margin:0}
+header{background:#102e35;color:white}
+nav,main{width:min(1050px,93%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:72px}
+nav strong{font-size:21px;letter-spacing:-.8px}
+svg{vertical-align:middle;margin-right:10px}
+a{color:var(--green);font-weight:600}
+nav a{color:#cfebe5;font-size:14px;text-decoration:none}
+main{padding:clamp(26px,6vh,64px) 0}
+h1{font-size:clamp(27px,4vw,39px);letter-spacing:-1.4px;line-height:1.25;margin-bottom:9px}
+p,small{color:#50676e;font-size:14px}
+.lead{font-size:16px}
+section{background:white;border:1px solid var(--edge);border-radius:17px;margin-top:22px;box-shadow:0 4px 9px #102e3505}
+.pad{padding:24px}
+.switch{background:#edf2f2;border-radius:11px;padding:4px;display:inline-flex;gap:4px}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #c1d1d3;border-radius:8px;padding:10px 12px;min-width:0;max-width:100%}
+button,select,summary{cursor:pointer}
+button{font-size:14px;font-weight:650}
+.switch button{background:transparent;color:#405961;border:none;padding:9px 24px}
+.switch button[aria-pressed=true]{background:var(--green);color:white}
+button:hover,select:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid #3f9fca;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin:20px 0 10px}
+label{font-size:13px;font-weight:650}
+label input,label select{display:block;margin-top:6px;width:100%;font-weight:450;font-size:16px;height:46px}
+#settings{display:flex;gap:14px;flex-wrap:wrap}
+#settings label{min-width:155px}
+#upload{border:1px dashed #a5bdbc;background:#f6fbfa;padding:20px;border-radius:10px;margin:18px 0 12px}
+#file{border:0;padding:0;height:auto;background:none;margin:9px 0 14px;font-size:14px}
+#file::file-selector-button{background:white;border:1px solid #b2caca;border-radius:7px;color:var(--green);padding:9px 12px;margin-right:10px;cursor:pointer}
+#example{overflow-wrap:anywhere}
+h2{font-size:20px;letter-spacing:-.55px}
+.tag{font-size:12px;letter-spacing:.5px;text-transform:uppercase;background:#fff0cf;color:#855011;padding:5px 10px;border-radius:6px;font-weight:700}
+.tag.exact{background:#def6e9;color:#00614f}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:center}
+th,td{padding:14px 12px;white-space:nowrap;border-top:1px solid #e0e9e9}
+th{font-size:14px;font-weight:600;background:#f3f8f8;color:#425e66}
+td{color:var(--green);font-size:clamp(17px,2vw,23px);letter-spacing:-.4px;font-weight:650}
+td:first-child{color:#172f38}
+#explain{border-top:1px solid var(--edge);padding:18px 24px}
+#explain p+p{margin-top:6px}
+#message:not(:empty){padding-top:14px;color:#913d17}
+details{margin:22px 4px;font-size:14px}
+summary{font-weight:650;color:var(--green)}
+details p{max-width:92ch;margin-top:10px}
+code{background:#e4eeee;border-radius:4px;padding:2px 5px}
+@media(max-width:760px){
+.pad{padding:17px}nav{height:60px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label input,label select{padding:8px;font-size:15px}
+#settings{width:100%;gap:10px}#settings label{flex:1;min-width:130px}
+.switch{width:100%}.switch button{flex:1;padding:10px}
+th,td{padding:12px 8px;font-size:13px}
+#explain{padding:16px}
+table,thead,tbody,tr{display:block}
+tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+thead{display:none}td{font-size:16px;padding:12px 0}
+td:before{content:attr(data-label);display:block;font-size:11px;letter-spacing:0;color:#52666b;font-weight:500}
+td:nth-child(n+5){grid-column:span 1}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}tr{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+<header><nav><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="#87e0ca" stroke-width="2"/><path d="M18 3Q4 18 18 33Q32 18 18 3M3 18H33M6 10Q18 16 30 10M6 26Q18 20 30 26" stroke="#87e0ca" stroke-width="1.5" fill="none"/><circle cx="24" cy="12" r="4" fill="#ffc878"/></svg>Metric Atlas</strong><a href="https://github.com/a3X3k/Research">GitHub ↗</a></nav></header>
 <main>
-<h1>Classification scores from accuracy</h1>
-<label for="accuracy">Enter accuracy</label>
-<input id="accuracy" type="text" inputmode="decimal" value="0.925" autocomplete="off" aria-describedby="hint error">
-<small id="hint">Enter a decimal or percentage. 0.925, 92.5 and 92.5% all mean 92.5%. For one percent, type 1%.</small>
-<p id="error" role="alert"></p>
-<section id="results">
-<div class="intro" aria-live="polite"><h2 id="heading"></h2>
-<p>These scores illustrate one possible model. Accuracy alone cannot reveal your model’s actual scores.</p></div>
-<div class="scroll">
-<table aria-labelledby="heading">
-<thead><tr><th>Precision</th><th>Recall</th><th>F1 score</th><th>Specificity</th></tr></thead>
-<tbody id="rows"></tbody>
-</table>
+<h1>Classification metrics</h1>
+<p class="lead">Explore one example from accuracy or calculate scores from your model’s predictions.</p>
+<section class="pad">
+<div class="row">
+<div class="switch" role="group" aria-label="Calculation mode">
+<button id="estimate" aria-pressed="true">Estimate</button><button id="exact" aria-pressed="false">Exact</button>
 </div>
-<p class="intro" id="note"></p>
+<div id="settings">
+<label>Classification<select id="task"><option value="single" selected>Multiclass</option><option value="binary">Binary</option><option value="multi">Multilabel</option></select></label>
+<label>Averaging<select id="avg"><option value="macro">Macro</option><option value="micro">Micro</option><option value="weighted">Weighted</option><option id="binaryOption" value="binary" hidden>Positive class</option></select></label>
+</div>
+</div>
+<div id="simulation">
+<div class="grid">
+<label><span id="accLabel">Accuracy</span><input id="acc" type="text" inputmode="decimal" value="96.78%" autocomplete="off"></label>
+<label id="classesLabel"><span id="countLabel">Number of classes</span><input id="classes" type="number" min="2" max="10000" value="10"></label>
+<label>Test samples<input id="size" type="number" min="1" max="10000000" value="10000"></label>
+<label>Class distribution<select id="dist"><option value="unknown">Unknown</option><option value="even">Balanced</option><option value="skew">Imbalanced</option></select></label>
+</div>
+<p>Enter 0.9678 or 96.78%. Use 1% for one percent. <span id="assumption"></span></p>
+</div>
+<div id="observed" hidden>
+<div id="upload">
+<label>Test predictions (.csv)<input id="file" type="file" accept=".csv,text/csv"></label>
+<p id="example"></p>
+<div class="row" style="justify-content:flex-start;margin-top:14px"><button id="trySample">Try example data</button><a id="sample" download="metric-atlas-example.csv">Download example CSV</a></div>
+</div>
+<div id="posBox" hidden><label>Positive class<select id="positive"></select></label></div>
+<p>Files stay in this browser. Use one row per test sample, up to 25 MB. The file should contain only labels.</p>
+</div>
+<p id="message" role="alert"></p>
 </section>
+<section id="result" aria-live="polite">
+<div class="row pad"><div><h2 id="title"></h2><p id="caption"></p></div><span id="tag" class="tag"></span></div>
+<div class="scroll"><table aria-labelledby="title">
+<thead><tr><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 score</th><th>Specificity</th><th>MCC</th><th>Cohen’s κ</th></tr></thead>
+<tbody id="output"></tbody></table></div>
+<div id="explain"><p id="notice"></p><p id="method"></p></div>
+</section>
+<details><summary>How to read the scores</summary>
+<p><b>Estimate</b> creates one hypothetical set of predictions. Accuracy cannot determine the other scores. Use Exact for reporting experimental results. The model architecture and data type do not affect these calculations.</p>
+<p><b>Macro</b> gives each class equal weight. <b>Weighted</b> weights by actual class frequency. <b>Micro</b> pools counts before scoring. For single-label predictions, micro precision, recall and F1 equal accuracy. Positive class uses only your chosen binary class.</p>
+<p><b>Precision</b> measures how often positive predictions are correct. <b>Recall</b> measures how many actual positives were found. <b>F1</b> combines them using the harmonic mean, calculated per class before macro or weighted averaging. <b>Specificity</b> measures how many negatives were correctly rejected.</p>
+<p><b>MCC</b> is the Matthews correlation coefficient. <b>Cohen’s κ</b> measures agreement beyond chance. Both range from −1 to 1 and use the whole classification result, independent of the averaging selector. A dash means an undefined denominator. Per-class undefined rates count as zero when averaging.</p>
+<p><b>Multilabel</b> accuracy requires an exact match of the entire label set. The other metrics use binary decisions for each label. MCC and κ pool those decisions. Exact mode includes the union of observed and predicted labels. An empty field means no labels for that sample.</p>
+<p><b>CSV format</b> uses a header row with <code>actual,predicted</code>. Labels are case-sensitive, with surrounding spaces removed. In multilabel mode, separate labels inside each field with <code>|</code>. This tool expects final class labels, not probabilities or continuous regression targets.</p>
+</details>
 </main>
 <script>
 'use strict'
-// Use integer counts throughout, including for long decimal inputs.
-function parseAccuracy(raw){
- const match=raw.trim().replace(',','.').match(/^(\d*\.?\d+)\s*(%?)$/)
- if(!match)throw Error('Enter an accuracy such as 0.925 or 92.5%.')
- const [whole,fraction='']=match[1].split('.')
- const digits=fraction.replace(/0+$/,'')
- if(digits.length>16||whole.length>18)throw Error('Use up to 16 decimal places.')
- let scale=10n**BigInt(digits.length),correct=BigInt(whole+digits||'0')
- if(!match[2]&&correct<=scale)correct*=100n
- if(correct>100n*scale)throw Error('Accuracy must be between 0% and 100%.')
- while(scale>1n&&correct%10n===0n){scale/=10n;correct/=10n}
- const n=100n*scale
- const pct=String(correct/scale)+(scale===1n?'':'.'+String(correct%scale).padStart(String(scale).length-1,'0'))+'%'
- return {n,correct,pct}
+function requireThat(condition,message){if(!condition)throw Error(message)}
+function readAccuracy(value){
+ const m=value.trim().replace(',','.').match(/^(\d*\.?\d+)\s*(%?)$/)
+ requireThat(m,'Enter an accuracy such as 0.9678 or 96.78%.')
+ const x=Number(m[1]),a=m[2]||x>1?x/100:x
+ requireThat(a>=0&&a<=1,'Accuracy must be between 0% and 100%.')
+ return a
 }
-function rate(num,den){
- if(!den)return '—'
- const value=(20000n*num+den)/(2n*den)
- if(num&&value===0n)return '<0.01%'
- if(num<den&&value===10000n)return '>99.99%'
- return String(value/100n)+'.'+String(value%100n).padStart(2,'0')+'%'
+function counts(k,n,multi=false){
+ return {n,multi,correct:0,actual:new Float64Array(k),pred:new Float64Array(k),hit:new Float64Array(k)}
 }
-// One illustrative population with two positive cases per three negatives.
-// Both classes have the entered accuracy. Multiplying N by five keeps exact counts.
-function matrix({n,correct}){
- const errors=n-correct
- return {tp:2n*correct,fn:2n*errors,tn:3n*correct,fp:3n*errors}
-}
-function scores(data){
- const {tp,fn,tn,fp}=matrix(data)
- return [rate(tp,tp+fp),rate(tp,tp+fn),rate(2n*tp,2n*tp+fp+fn),rate(tn,tn+fp)]
-}
-const el=id=>document.getElementById(id)
-function calculate(){
- const raw=el('accuracy').value
- try{
-  const data=parseAccuracy(raw)
-  el('heading').textContent='One example at '+data.pct+' accuracy'
-  const row=document.createElement('tr')
-  for(const score of scores(data)){
-   const cell=document.createElement('td')
-   cell.textContent=score
-   row.append(cell)
+function simulate(task,a,k,n,skew){
+ const multi=task==='multi'
+ requireThat(Number.isInteger(n)&&n>=1&&n<=1e7,'Enter a whole test size from 1 to 10,000,000.')
+ requireThat(Number.isInteger(k)&&k>=2&&k<=10000,'Enter a whole class or label count from 2 to 10,000.')
+ requireThat(multi||k<=n,'Use at least one sample per class.')
+ const data=counts(k,n,multi)
+ data.correct=Math.round(a*n)
+ const errors=n-data.correct
+ // Fixed seed keeps identical settings reproducible.
+ let seed=1729
+ function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+ if(multi){
+  // Give each failed sample one wrong label, rotating through the labels.
+  for(let i=0;i<k;i++){
+   const positives=Math.round(n*(skew?1/(i+2):.5))
+   const flips=Math.floor(errors/k)+(i<errors%k?1:0)
+   const missed=Math.round(flips*positives/n)
+   data.actual[i]=positives
+   data.hit[i]=positives-missed
+   data.pred[i]=positives-missed+flips-missed
   }
-  el('rows').replaceChildren(row)
-  el('note').textContent='This example assumes 40% positive and 60% negative cases, with the same error rate in both groups. That’s why recall and specificity equal the accuracy.'
-  el('results').hidden=false;el('error').textContent=''
- }catch(e){
-  el('results').hidden=true;el('error').textContent=raw.trim()?e.message:''
+ }else{
+  let sum=0
+  for(let i=0;i<k;i++)sum+=skew?1/(i+1):1
+  let cumulative=0,assigned=0,left=errors,remaining=n
+  for(let i=0;i<k;i++){
+   cumulative+=skew?1/(i+1):1
+   const end=i===k-1?n:i+1+Math.round((n-k)*cumulative/sum)
+   data.actual[i]=end-assigned
+   for(;assigned<end;assigned++){
+    let p=i
+    if(random()*remaining<left){
+     left--
+     p=Math.floor(random()*(k-1))
+     if(p>=i)p++
+    }else data.hit[i]++
+    data.pred[p]++
+    remaining--
+   }
+  }
  }
+ return data
 }
-el('accuracy').oninput=calculate
-calculate()
+// Parse CSV one record at a time, including quoted commas and doubled quotes.
+function* records(text){
+ const src=text.replace(/^\uFEFF/,'')
+ let row=[],field='',quoted=false,closed=false
+ for(let i=0;i<=src.length;i++){
+  const c=i===src.length?'\n':src[i]
+  if(quoted){
+   if(c!=='"')field+=c
+   else if(src[i+1]==='"'){field+='"';i++}
+   else{quoted=false;closed=true}
+  }else if(c===','||c==='\n'||c==='\r'){
+   row.push(field.trim());field='';closed=false
+   if(c!==','){
+    if(row.length>1||row[0])yield row
+    row=[]
+    if(c==='\r'&&src[i+1]==='\n')i++
+   }
+  }else if(c==='"'&&!closed&&!field.trim()){field='';quoted=true}
+  else{
+   requireThat(c!=='"'&&(!closed||/\s/.test(c)),'Check the quotation marks in the CSV.')
+   field+=c
+  }
+ }
+ requireThat(!quoted,'A quoted CSV field is missing its closing quote.')
+}
+function fromCSV(text,task){
+ const multi=task==='multi',lookup=new Map(),rows=records(text)
+ const head=(rows.next().value||[]).map(x=>x.toLowerCase())
+ const ai=head.indexOf('actual'),pi=head.indexOf('predicted')
+ requireThat(head.length===2&&ai>=0&&pi>=0,'Use two columns named actual and predicted. Download the example to check the format.')
+ let n=0,correct=0
+ function entry(label){
+  if(!lookup.has(label)){
+   requireThat(lookup.size<10000,'The file exceeds 10,000 distinct labels. Use class labels instead of probabilities.')
+   lookup.set(label,{a:0,p:0,h:0})
+  }
+  return lookup.get(label)
+ }
+ for(const row of rows){
+  n++
+  requireThat(row.length===2,'Check record '+n+'. Each record needs two columns.')
+  const a=row[ai],p=row[pi]
+  if(!multi){
+   requireThat(a&&p,'Missing class in record '+n+'. Both labels are required.')
+   requireThat(!a.includes('|')&&!p.includes('|'),'Select Multilabel for labels separated by |.')
+   entry(a).a++;entry(p).p++
+   if(a===p){correct++;entry(a).h++}
+  }else{
+   const split=s=>new Set(s?s.split('|').map(x=>x.trim()):[])
+   const actual=split(a),pred=split(p)
+   requireThat(!actual.has('')&&!pred.has(''),'Remove empty labels between separators in record '+n+'.')
+   let matches=0
+   for(const x of actual){
+    const e=entry(x);e.a++
+    if(pred.has(x)){e.h++;matches++}
+   }
+   for(const x of pred)entry(x).p++
+   if(matches===actual.size&&matches===pred.size)correct++
+  }
+ }
+ requireThat(n>0,'Add at least one row of predictions after the header.')
+ requireThat(lookup.size>0,'No labels found. Include at least one observed or predicted label.')
+ requireThat(task!=='binary'||lookup.size===2,'Binary mode requires exactly two distinct labels across both columns.')
+ const data=counts(lookup.size,n,multi)
+ data.correct=correct;data.labels=Array.from(lookup.keys())
+ data.labels.forEach((x,i)=>{
+  const e=lookup.get(x);data.actual[i]=e.a;data.pred[i]=e.p;data.hit[i]=e.h
+ })
+ return data
+}
+function ratios(t,f,g,u){
+ return [t/(t+f),t/(t+g),2*t/(2*t+f+g),u/(u+f)]
+}
+function metrics(data,avg,positive=0){
+ const {actual,pred,hit,n,correct,multi}=data,k=actual.length
+ let t=0,f=0,g=0,u=0,dot=0,aa=0,pp=0,weight=0
+ let scores=[0,0,0,0]
+ for(let i=0;i<k;i++){
+  const a=actual[i],p=pred[i],h=hit[i],z=n-a-p+h
+  t+=h;f+=p-h;g+=a-h;u+=z
+  dot+=a*p;aa+=a*a;pp+=p*p
+  const r=ratios(h,p-h,a-h,z)
+  if(avg==='binary'){
+   if(i===positive)scores=r
+  }else if(avg!=='micro'){
+   const w=avg==='weighted'?a:1
+   weight+=w
+   r.forEach((v,j)=>scores[j]+=w*(Number.isFinite(v)?v:0))
+  }
+ }
+ if(avg==='micro')scores=ratios(t,f,g,u)
+ else if(avg!=='binary')scores=scores.map(x=>x/weight)
+ let mcc,kappa
+ if(multi){
+  const det=t*u-f*g
+  mcc=det/Math.sqrt((t+f)*(t+g)*(u+f)*(u+g))
+  kappa=2*det/((t+g)*(u+g)+(t+f)*(u+f))
+ }else{
+  const diff=n*correct-dot
+  mcc=diff/Math.sqrt((n*n-aa)*(n*n-pp))
+  kappa=diff/(n*n-dot)
+ }
+ return [correct/n,...scores,mcc,kappa]
+}
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('en-US')
+const percent=x=>x>0&&x<.00005?'<0.01%':x<1&&x>.99995?'>99.99%':(100*x).toFixed(2)+'%'
+const fields=['Accuracy','Precision','Recall','F1 score','Specificity','MCC','Cohen’s κ']
+const samples={
+ single:'actual,predicted\ncat,cat\ndog,dog\nbird,cat\ndog,bird\nbird,bird\ncat,cat\n',
+ binary:'actual,predicted\n0,0\n1,1\n1,0\n0,1\n1,1\n0,0\n',
+ multi:'actual,predicted\ncat|dog,dog|cat\ndog,dog|bird\ncat,\nbird,bird\n,cat\n'
+}
+let example=false,exact=false,source=null,cache=null,simKey='',version=0
+function showError(msg){
+ $('message').textContent=msg
+ $('result').hidden=true
+}
+function update(){
+ const task=$('task').value,multi=task==='multi',binary=task==='binary',avg=$('avg').value
+ const skew=$('dist').value==='skew'
+ $('posBox').hidden=true
+ $('assumption').textContent=$('dist').value==='unknown'?'Unknown uses the balanced example.':''
+ try{
+  let data,description
+  if(exact){
+   if(source===null){showError('');return}
+   if(!cache||cache.task!==task){
+    const parsed=fromCSV(source,task)
+    cache={task,data:parsed}
+    if(binary){
+     $('positive').replaceChildren(...parsed.labels.map((label,i)=>new Option(label,String(i))))
+     const idx=parsed.labels.findIndex(x=>/^(1|positive|yes|true)$/i.test(x))
+     $('positive').selectedIndex=idx<0?1:idx
+    }
+   }
+   data=cache.data
+   $('posBox').hidden=!(binary&&avg==='binary')
+   description='Calculated from your CSV. '+(multi?'Each sample must match every label, regardless of order.':'Each sample has one actual and one predicted class.')
+  }else{
+   const a=readAccuracy($('acc').value),n=$('size').valueAsNumber,k=binary?2:$('classes').valueAsNumber
+   const key=[task,a,k,n,skew].join('/')
+   if(simKey!==key){
+    const generated=simulate(task,a,k,n,skew)
+    simKey=key;simulation=generated
+   }
+   data=simulation
+   description=multi?
+    (skew?'Label frequencies follow 1/2, 1/3, 1/4 and so on.':'Each label appears in about half of the samples.')+' Each incorrect sample has one wrong label.':
+    (skew?'After one sample per class, the remaining counts follow weights 1, ½, ⅓ and so on.':'Classes have approximately equal sizes.')+' A fixed random seed selects errors and assigns each to a different class.'
+   if(binary&&avg==='binary')description+=' The second class is positive.'
+   if(Math.abs(data.correct/n-a)>1e-12)description+=' Accuracy is rounded to the nearest whole number of correct predictions.'
+  }
+  const scores=metrics(data,avg,exact&&binary?Number($('positive').value):1)
+  const tr=document.createElement('tr')
+  scores.forEach((v,i)=>{
+   const cell=document.createElement('td')
+   cell.dataset.label=fields[i]
+   cell.textContent=!Number.isFinite(v)?'—':i<5?percent(v):v.toFixed(4)
+   tr.append(cell)
+  })
+  $('output').replaceChildren(tr)
+  $('title').textContent=exact?(example?'Scores from example data':'Scores from your predictions'):'One possible result'
+  $('tag').textContent=exact?(example?'Example CSV':'Measured'):'Simulated'
+  $('tag').classList.toggle('exact',exact)
+  $('caption').textContent=fmt(data.correct)+' of '+fmt(data.n)+(multi?' exact matches':' correct')+' · '+fmt(data.actual.length)+(multi?' labels':' classes')+' · '+$('avg').selectedOptions[0].text
+  $('notice').textContent=exact?(example?'These scores use the downloadable example CSV.':'These scores describe the rows in your file.'):'This is a hypothetical example. Use Exact with your model’s predictions for research results.'
+  $('method').textContent=description+(scores.some(v=>!Number.isFinite(v))?' A dash means the score is undefined.':'')
+  $('result').hidden=false;$('message').textContent=''
+ }catch(err){showError(err.message)}
+}
+let simulation=null
+function configure(){
+ const task=$('task').value,multi=task==='multi',binary=task==='binary'
+ $('binaryOption').hidden=!binary
+ if(!binary&&$('avg').value==='binary')$('avg').value='macro'
+ $('classesLabel').hidden=binary
+ $('countLabel').textContent=multi?'Number of labels':'Number of classes'
+ $('accLabel').textContent=multi?'Exact-match accuracy':'Accuracy'
+ $('simulation').hidden=exact;$('observed').hidden=!exact
+ $('estimate').setAttribute('aria-pressed',String(!exact))
+ $('exact').setAttribute('aria-pressed',String(exact))
+ $('example').textContent='Use the header actual,predicted. '+(multi?'Separate multiple labels with | as in cat|dog,cat. Leave a field empty for no labels.':'Use one label in each column, for example '+(binary?'1,0.':'cat,dog.'))
+ $('sample').href='data:text/csv;charset=utf-8,'+encodeURIComponent(samples[task])
+ update()
+}
+$('estimate').onclick=()=>{exact=false;configure()}
+$('exact').onclick=()=>{exact=true;configure()}
+$('task').onchange=()=>{
+ if(example){cache=null;source=samples[$('task').value]}
+ configure()
+}
+$('trySample').onclick=()=>{
+ version++;example=true;cache=null;$('file').value=''
+ source=samples[$('task').value];update()
+}
+for(const id of ['avg','positive','dist'])$(id).onchange=update
+for(const id of ['acc','classes','size'])$(id).oninput=update
+$('file').onchange=async()=>{
+ const file=$('file').files[0],ticket=++version
+ example=false;cache=null;source=null
+ if(!file){update();return}
+ if(file.size>25000000){showError('Choose a CSV file of 25 MB or less.');return}
+ showError('Reading CSV…')
+ try{
+  const text=await file.text()
+  if(ticket!==version)return
+  source=text;update()
+ }catch(err){if(ticket===version&&exact)showError('Could not read this file. Choose a UTF-8 CSV.')}
+}
+configure()
 </script>
 </body>
 </html>
