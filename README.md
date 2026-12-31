@@ -46,8 +46,10 @@ Open index.html directly. No build step or external packages are required. Run `
 
 ## Training and test curves
 
-Open [Binary](https://sabhishek.in/Research/#binary/curves), [Multiclass](https://sabhishek.in/Research/#multiclass/curves) or [Multilabel](https://sabhishek.in/Research/#multilabel/curves) curves. Paste one value per epoch, starting at epoch 1. All series should have the same number of values, up to 10,000. Select decimal or percent for accuracies. Loss values are unscaled.
+Open [Binary](https://sabhishek.in/Research/#binary/curves), [Multiclass](https://sabhishek.in/Research/#multiclass/curves) or [Multilabel](https://sabhishek.in/Research/#multilabel/curves) curves.
 
-Validation histories and test histories are optional. A single test value appears at the last epoch as a point. To show an entire test curve, enter recorded scores for each epoch. Use validation for model selection and reserve the test set for final evaluation. The example dataset is illustrative and is labelled in chart exports. Clear it before entering your own values.
+The curves tab has one input, the number of epochs (1 to 10,000). The last testing accuracy is the accuracy entered in Overall scores for that category. Epochs are numbered from 0 through N − 1. Accuracy is plotted on a fractional scale.
 
-The charts operate independently of the overall estimates. Each SVG exports with the current color theme.
+These are illustrative charts. The calculator uses a fixed seed and a rising trend for accuracy and a separate decay model for loss. The shaded areas show differences between the example series. The inputs cannot reconstruct training history, validation results, test trajectories or measured loss. Use recorded epoch logs for experimental reporting.
+
+PNG and SVG exports retain the illustration label and a white plot background in either theme.
