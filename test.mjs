@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,simulate,metrics}=runInNewContext(core+';({readAccuracy,simulate,metrics})')
+const {readAccuracy,simulate,metrics,report,runStats}=runInNewContext(core+';({readAccuracy,simulate,metrics,report,runStats})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -48,4 +48,35 @@ test('Simulations are reproducible, preserve totals and have valid counts',()=>{
    near(metrics(d,'micro').slice(0,4),Array(4).fill(d.correct/n))
   }else assert.equal(sum(d.actual)+sum(d.pred)-2*sum(d.hit),n-d.correct)
  }
+})
+test('Binary diagnostics are based on positive-class counts',()=>{
+ const d={actual:[70,30],pred:[66,34],hit:[60,24],correct:84,n:100}
+ const values=view=>report('binary',view,d,'binary',0).map(row=>row[1])
+ near(values('advanced'),[(.8+6/7)/2,Math.sqrt(.8*6/7),.8+6/7-1,1/7,.2,60/66])
+ near(values('detail'),[24,10,6,60,120/166,120/154,24/40])
+})
+test('Multiclass balanced accuracy remains macro recall',()=>{
+ const d={actual:[5,3,2],pred:[6,2,2],hit:[4,2,1],correct:7,n:10}
+ for(const avg of ['micro','weighted','macro']){
+  const advanced=report('single','advanced',d,avg,0)
+  assert.equal(advanced[0][1],(.8+2/3+.5)/3)
+  assert.ok(advanced.every(row=>row[1]>=0&&row[1]<=1))
+ }
+ near(report('single','detail',d,'macro',2).map(r=>r[1]),[2,2,.5,.5,.5,7/8,1/3])
+})
+test('Multilabel exact matches, pooled Jaccard, Hamming loss and label accuracy',()=>{
+ const d={actual:[2,1],pred:[1,2],hit:[1,1],correct:2,n:4,multi:true}
+ const core=report('multi','core',d,'micro',0)
+ const advanced=report('multi','advanced',d,'micro',0)
+ assert.equal(core[0][1],.5)
+ assert.equal(core[4][1],.25)
+ assert.equal(advanced[0][1],.75)
+ assert.equal(advanced[3][1],.5)
+})
+test('Repeated runs use sample standard deviation in percentage points',()=>{
+ const {mean,sd}=runStats('90%, 91, 92')
+ assert.equal(mean,91)
+ assert.equal(sd,1)
+ assert.throws(()=>runStats('90'))
+ assert.throws(()=>runStats('90,101'))
 })
