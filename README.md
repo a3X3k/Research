@@ -15,13 +15,15 @@ Accuracy alone cannot determine measured scores. Use the results to explore assu
 
 ## Which results apply?
 
-| Calculator | Core and advanced results | Also in the table |
-| --- | --- | --- |
-| [Binary](https://sabhishek.in/Research/#binary) | Accuracy, precision, recall, F1, specificity, MCC, κ, balanced accuracy, G-mean, Youden’s J, false positive and negative rates, NPV | Positive-class confusion counts, F0.5, F2 and Jaccard |
-| [Multiclass](https://sabhishek.in/Research/#multiclass) | Single-label core scores, balanced accuracy (macro recall), F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts, precision, recall, F1, specificity and Jaccard for one class |
-| [Multilabel](https://sabhishek.in/Research/#multilabel) | Exact match, precision, recall, F1, Hamming loss, pooled MCC and κ, label accuracy, F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts and one-vs-rest scores for a selected label |
+All calculators show one table of model-wide estimates. The shared metrics include precision, recall, F1, specificity, MCC, Cohen’s kappa, F0.5, F2, Jaccard, false positive rate, false negative rate and NPV.
 
-Each calculator shows all scores in one table with Metric, Scope and Result columns. Class and label numbers start at 1. Copy table includes all rows, the estimate label and the scope of each score.
+| Calculator | Additional overall metrics |
+| --- | --- |
+| [Binary](https://sabhishek.in/Research/#binary) | Accuracy, balanced accuracy, G-mean and Youden’s J |
+| [Multiclass](https://sabhishek.in/Research/#multiclass) | Accuracy and balanced accuracy |
+| [Multilabel](https://sabhishek.in/Research/#multilabel) | Exact match, Hamming loss and label accuracy |
+
+Copy table includes every row with its aggregation method and the estimate label.
 
 Top-5 requires rankings, ROC and precision–recall curves require scores and true labels, and model size and FLOPs depend on the architecture.
 
@@ -34,7 +36,7 @@ The correct count is rounded to the nearest integer. The limit is 10 million sam
 
 ## Metrics
 
-Precision, recall, F1 and specificity use one-vs-rest counts. Macro averages class scores equally. Weighted averages use actual support. Micro pools decision counts. F1 is computed before averaging. Positive class selects the second binary class. Undefined per-class ratios count as zero in macro and weighted averages. Undefined aggregate scores display a dash.
+Precision, recall, F1 and specificity use one-vs-rest counts. Macro averages class scores equally. Weighted averages use actual support. Micro pools decision counts. F1 is computed before averaging. Binary scores default to macro averaging so the two classes receive equal weight. Balanced accuracy is macro recall. Binary G-mean and Youden’s J are symmetric in the two class recalls. Undefined per-class ratios count as zero in macro and weighted averages. Undefined aggregate scores display a dash.
 
 Single-label accuracy measures correct predictions divided by total samples. Micro precision, recall and F1 equal that accuracy. Multilabel accuracy requires an exact set match. MCC and Cohen’s kappa use the global confusion matrix for single-label tasks and pooled binary decisions for multilabel tasks, independent of averaging.
 
