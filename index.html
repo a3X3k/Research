@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accuracy Explorer · Binary classification</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182540;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1160px,93%);margin:auto}header{background:#122340;color:white}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{height:62px}nav b{font-size:17px;letter-spacing:-.4px}nav a{color:#dce6fd;text-decoration:none}svg{vertical-align:middle;margin-right:10px}
+main{padding:32px 0}h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.6px}h2{font-size:18px;letter-spacing:-.45px}p,small{color:#596981}small{font-size:12px}
+section,form{background:white;border:1px solid #dce2ec;border-radius:15px;padding:22px;margin-top:18px;min-width:0;box-shadow:0 3px 6px #17284c04}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:16px}
+label,summary{font-weight:600;font-size:13px}input,select,button{font:inherit;font-weight:500;color:inherit;border:1px solid #cfd8e6;background:white;border-radius:8px;padding:9px 12px;max-width:100%}
+form input,form select{display:block;width:100%;margin-top:6px;font-size:15px;height:43px}button,select,summary{cursor:pointer}button:hover,select:hover{border-color:#4564dc;background:#f3f6ff}
+.primary{background:#3155d2;color:white;border:none;height:43px;padding:0 22px;font-weight:600}.primary:hover{background:#213fa8}
+#status{margin:24px 0 0;font-size:15px}#status b{color:#274cca;font-size:21px}#error{color:#aa361a;margin-top:8px}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:18px}canvas{display:block;width:100%;height:340px;cursor:crosshair;margin:10px 0}#hist{height:225px}
+#matrix{display:grid;grid-template-columns:66px 1fr 1fr;gap:6px;text-align:center;align-items:center;margin:18px 0 14px;font-size:12px;color:#576780}
+#matrix div{border-radius:9px;padding:10px 2px;background:#fff1df;color:#914916}#matrix div.good{background:#daf5ef;color:#066958}#matrix strong{display:block;font-size:26px}
+#scores{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #e4e8ef;padding-top:14px;text-align:center}#scores b{display:block;font-size:19px}
+#pick{width:105px}#slide{width:100%;accent-color:#3456d2;padding:0;margin:12px 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:13px;margin:12px 0}td,th{padding:10px;border-bottom:1px solid #e8ecf3}th{color:#576881;background:#f6f8fc}td:first-child,th:first-child{text-align:left}td button{padding:3px 7px;color:#294bbf}tr:hover{background:#f6f9ff}
+.track{width:130px;background:#ebeff8;height:7px;border-radius:4px;position:relative}.track i{position:absolute;height:100%;background:#4375e1;border-radius:4px;min-width:2px}
+details{margin-top:16px}details p{margin:10px 0}#note{min-height:21px;color:#3454b7}#scenario{font-weight:600;color:#2b51bb}
+@media(max-width:900px){form{grid-template-columns:1fr 1fr}.grid{display:block}section{padding:16px}main{padding:18px 0}}
+@media(max-width:500px){form{padding:14px;gap:12px}input,select,button{padding:8px}canvas{height:285px}nav{font-size:12px}.primary{grid-column:span 2}#scores b{font-size:16px}}
+@media print{button,nav,input[type=range]{display:none}section{break-inside:avoid}body{background:white}.scroll{overflow:visible}table{font-size:9px}td,th{padding:3px}}
+</style>
+<header><nav><b><svg width="29" height="29" viewBox="0 0 30 30" fill="#72e1c8"><rect x="1" y="1" width="12" height="12" rx="3"/><rect x="17" y="17" width="12" height="12" rx="3"/><path fill="#809bff" d="M17 1h12v12H17zM1 17h12v12H1z"/></svg>Metric Lab</b><a href="https://github.com/a3X3k/Research">GitHub ↗</a></nav></header>
+<main>
+<h1>Accuracy explorer</h1>
+<p>See which precision, recall and F1 scores are possible for a binary classifier at a given accuracy.</p>
+<form id="inputs" novalidate>
+<label>Accuracy (%)<input id="acc" type="number" step="any" value="90"></label>
+<label>Sample size<input id="size" type="number" value="100"></label>
+<label>Actual positives<input id="pos" type="number" placeholder="Any count"></label>
+<label>Accuracy reporting<select id="mode"><option value="-1">Exact</option><option value="0">Rounded to 1%</option><option value="1">Rounded to 0.1%</option><option value="2">Rounded to 0.01%</option></select></label>
+<button class="primary">Explore →</button></form>
+<div id="error" role="alert"></div>
+<article id="results">
+<div class="row"><div id="status" aria-live="polite"></div><div style="margin-top:20px"><button id="reset">Reset</button> <button onclick="print()">Print / PDF</button> <button id="csv">↓ Export all CSV</button></div></div>
+<div class="grid">
+<section><div class="row"><h2>Possible outcomes</h2><button id="png">↓ PNG</button></div>
+<div class="row" style="margin-top:12px"><label>X <select id="x"></select></label><label>Y <select id="y"></select></label></div>
+<canvas id="plot" aria-label="Possible metric pairs"></canvas>
+<p id="note"></p><small id="coverage"></small></section>
+<section><div class="row"><h2>Confusion matrix</h2><span id="scenario"></span></div>
+<div id="matrix"></div><div id="scores"></div>
+<input aria-label="Browse matrices" type="range" min="1" id="slide">
+<div class="row"><label>Matrix # <input type="number" id="pick" min="1"></label><div><button id="prev" aria-label="Previous matrix">←</button> <button id="next" aria-label="Next matrix">→</button></div></div>
+<p style="margin-top:12px" id="actual"></p></section>
+</div>
+<section><div class="row"><h2>Distribution across matrices</h2><div><select aria-label="Distribution metric" id="metric"></select> <button id="bars">↓ PNG</button></div></div>
+<canvas id="hist" aria-label="Number of matrices per score interval"></canvas><p id="bin"></p><small>Each matrix counts once. Bar heights describe the possible tables, not the probability of a model achieving a score.</small></section>
+<section><h2>Metric ranges</h2><p>Select a minimum or maximum to inspect a matrix that achieves it. The bars span the extremes and may include gaps.</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>Selected</th><th>Minimum</th><th>Range</th><th>Maximum</th><th>Undefined</th><th>Formula</th></tr></thead><tbody id="ranges"></tbody></table></div>
+<small>Rates span 0–100%. MCC, Cohen’s κ and Youden’s J span −1 to 1. A dash indicates an undefined value.</small>
+<details><summary>How the results are calculated</summary><p>Accuracy fixes how many predictions were correct. Split those between true positives (TP) and true negatives (TN), then split the errors between false positives (FP) and false negatives (FN). Every allowed integer split appears once. If you know the actual positive count, TP + FN must equal that count.</p>
+<p>Rounding uses nearest with ties up. All compatible correct counts are included. Use pooled predictions from one dataset. A mean across folds may have no matching matrix. AUC and calibration require more information than a single accuracy.</p>
+<p>P is the actual positive count and Q is the predicted positive count. Zero denominators are undefined. The scatter plot excludes pairs with either value missing. The histogram uses left-inclusive intervals and includes the final upper endpoint. CSV rates are fractions with empty fields for undefined values. Calculations run locally.</p></details></section>
+</article></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), fmt=v=>v.toLocaleString('en-US')
+const names=['Precision','Recall','F1 score','Specificity','Accuracy','Balanced accuracy','NPV','False positive rate','False negative rate','False discovery rate','False omission rate','F0.5','F2','Jaccard','Prevalence','Predicted positive rate','Error rate','MCC','Cohen’s κ','Youden’s J']
+const formulas=['TP / (TP + FP)','TP / (TP + FN)','2TP / (2TP + FP + FN)','TN / (TN + FP)','(TP + TN) / N','(Recall + Specificity) / 2','TN / (TN + FN)','FP / (FP + TN)','FN / (FN + TP)','FP / (FP + TP)','FN / (FN + TN)','5TP / (5TP + 4FP + FN)','5TP / (5TP + FP + 4FN)','TP / (TP + FP + FN)','(TP + FN) / N','(TP + FP) / N','(FP + FN) / N','(TP·TN − FP·FN) / √(P·Q·(N−P)·(N−Q))','2(TP·TN − FP·FN) / (P(N−Q) + Q(N−P))','Recall + Specificity − 1']
+function scores(t,f,g,u){
+ const p=t+g,q=t+f,n=p+u+f,e=f+g,r=t/p,s=u/(u+f),d=t*u-f*g
+ return [t/q,r,2*t/(2*t+e),s,(t+u)/n,(r+s)/2,u/(u+g),f/(f+u),g/p,f/q,g/(g+u),5*t/(5*t+4*f+g),5*t/(5*t+f+4*g),t/(t+e),p/n,q/n,e/n,d/Math.sqrt(p*q*(n-p)*(n-q)),2*d/(p*(n-q)+q*(n-p)),r+s-1]
+}
+function enumerate(n,a,p,k){
+ if(!Number.isInteger(n)||n<1||n>1000000)throw Error('Enter a sample size from 1 to 1,000,000.')
+ if(!(a>=0&&a<=100))throw Error('Enter an accuracy from 0 to 100%.')
+ if(p!==null&&(!Number.isInteger(p)||p<0||p>n))throw Error('Actual positives must be a whole number between 0 and the sample size.')
+ const scale=10**Math.max(0,k),target=Math.round(a*scale)
+ if(k>=0&&Math.abs(target-a*scale)>1e-9)throw Error('Choose a reporting precision that matches your accuracy.')
+ let blocks=[],count=0
+ for(let c=0;c<=n;c++){
+  if(k<0?Math.abs(c-a*n/100)>1e-8:Math.floor((200*c*scale+n)/(2*n))!==target)continue
+  const e=n-c,lo=p===null?0:Math.max(0,p-e),hi=p===null?c:Math.min(c,p)
+  count+=(hi-lo+1)*(p===null?e+1:1)
+  blocks.push({c,e,lo,hi})
+ }
+ if(!count)throw Error('No integer matrix matches. Check the sample size or choose rounded accuracy.')
+ if(count>1e6)throw Error(fmt(count)+' matrices exceed the 1,000,000 limit. Specify actual positives, narrow rounding or reduce sample size.')
+ const rows=new Int32Array(count*4)
+ let i=0
+ for(const {c,e,lo,hi} of blocks)for(let t=lo;t<=hi;t++)
+ for(let g=p===null?0:p-t;g<=(p===null?e:p-t);g++){
+  rows[i++]=t;rows[i++]=e-g;rows[i++]=g;rows[i++]=c-t
+ }
+ return {rows,count,blocks}
+}
+let rows,count,stats,chosen,points,bins,caption
+const cells=i=>rows.subarray(4*i,4*i+4), values=i=>scores(...cells(i))
+const unit=(v,j)=>j>=17?(v+1)/2:v
+const show=(v,j)=>!Number.isFinite(v)?'—':j>=17?v.toFixed(4):+(v*100).toFixed(3)+'%'
+const axis=id=>+$(id).value
+for(const id of ['x','y','metric'])$(id).innerHTML=names.map((m,j)=>'<option value="'+j+'">'+m+'</option>').join('')
+$('x').value=1;$('metric').value=2
+function run(){
+ const n=$('size').valueAsNumber,a=$('acc').valueAsNumber,p=$('pos').value===''?null:$('pos').valueAsNumber
+ try{
+  if($('pos').validity.badInput)throw Error('Check the positive count.')
+  const data=enumerate(n,a,p,axis('mode'))
+  rows=data.rows;count=data.count
+  $('results').hidden=false;$('error').textContent=''
+  const b=data.blocks
+  caption=a+'% · N = '+fmt(n)+' · '+(p===null?'Any class balance':fmt(p)+' positives')+' · '+$('mode').selectedOptions[0].text
+  $('status').innerHTML='<b>'+fmt(count)+'</b> possible '+(count===1?'matrix':'matrices')+' &nbsp; · &nbsp; '+fmt(b[0].c)+(b.length>1?'–'+fmt(b.at(-1).c):'')+' correct out of '+fmt(n)
+  stats=names.map(()=>({min:Infinity,max:-Infinity,missing:0}))
+  for(let i=0;i<count;i++){
+   const v=values(i)
+   for(let j=0;j<v.length;j++){
+    const s=stats[j],z=v[j]
+    if(!Number.isFinite(z))s.missing++
+    else{
+     if(z<s.min){s.min=z;s.low=i}
+     if(z>s.max){s.max=z;s.high=i}
+    }
+   }
+  }
+  $('pick').max=$('slide').max=count
+  chosen=Math.floor(count/2)
+  graph();histogram();selectRow(chosen)
+ }catch(err){$('results').hidden=true;$('error').textContent=err.message}
+}
+function selectRow(i){
+ if(!Number.isInteger(i)||i<0||i>=count){$('pick').value=chosen+1;return}
+ chosen=i
+ const [t,f,g,u]=cells(i),v=values(i)
+ $('pick').value=$('slide').value=i+1
+ $('prev').disabled=!i;$('next').disabled=i===count-1
+ $('scenario').textContent=show(v[4],4)+' accurate'
+ $('matrix').innerHTML='<span></span><span>Predicted +</span><span>Predicted −</span><span>Actual +</span><div class="good">TP<strong>'+fmt(t)+'</strong></div><div>FN<strong>'+fmt(g)+'</strong></div><span>Actual −</span><div>FP<strong>'+fmt(f)+'</strong></div><div class="good">TN<strong>'+fmt(u)+'</strong></div>'
+ $('scores').innerHTML=v.slice(0,3).map((z,j)=>'<div>'+names[j]+'<b>'+show(z,j)+'</b></div>').join('')
+ $('actual').textContent=fmt(t+g)+' actual positives · '+fmt(t+f)+' predicted positives'
+ $('ranges').innerHTML=stats.map((s,j)=>{
+  const link=(z,id)=>id===undefined?'—':'<button data-index="'+id+'">'+show(z,j)+'</button>'
+  const bar=s.missing===count?'':'<i style="left:'+100*unit(s.min,j)+'%;width:'+100*(unit(s.max,j)-unit(s.min,j))+'%"></i>'
+  return '<tr><td>'+names[j]+'</td><td><b>'+show(v[j],j)+'</b></td><td>'+link(s.min,s.low)+'</td><td><div class="track">'+bar+'</div></td><td>'+link(s.max,s.high)+'</td><td>'+fmt(s.missing)+'</td><td>'+formulas[j]+'</td></tr>'
+ }).join('')
+ marker()
+}
+function frame(id,x,y,peak){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,c=el.getContext('2d'),l=peak?78:60,r=w-23,b=h-48,top=16
+ el.width=w*2;el.height=h*2;c.scale(2,2);c.fillStyle='white';c.fillRect(0,0,w,h)
+ c.font='11px system-ui';c.fillStyle='#52647c';c.strokeStyle='#e1e7f1'
+ const tick=(j,k)=>j>=17?String(k/2-1):25*k+'%'
+ for(let k=0;k<=4;k++){
+  const xx=l+(r-l)*k/4,yy=b-(b-top)*k/4
+  c.beginPath();c.moveTo(l,yy);c.lineTo(r,yy);c.stroke()
+  if(!peak){c.beginPath();c.moveTo(xx,b);c.lineTo(xx,top);c.stroke()}
+  c.textAlign='center';c.fillText(tick(x,k),xx,b+19)
+  c.textAlign='right';c.fillText(peak?fmt(peak*k/4):tick(y,k),l-7,yy+4)
+ }
+ c.textAlign='center';c.font='600 12px system-ui';c.fillText(names[x],(r+l)/2,h-5)
+ c.save();c.translate(12,(top+b)/2);c.rotate(-Math.PI/2);c.fillText(peak?'Matrices':names[y],0,0);c.restore()
+ return {c,l,r,b,top}
+}
+let background
+function graph(){
+ const x=axis('x'),y=axis('y'),{c,l,r,b,top}=frame('plot',x,y)
+ points=new Float64Array(count*2).fill(NaN)
+ let valid=0
+ c.fillStyle=count>5000?'#244cc729':'#315bd297'
+ for(let i=0;i<count;i++){
+  const v=values(i),a=l+unit(v[x],x)*(r-l),d=b-unit(v[y],y)*(b-top)
+  if(!Number.isFinite(a+d))continue
+  points[2*i]=a;points[2*i+1]=d;valid++
+  if(count>5000)c.fillRect(a-1,d-1,2,2)
+  else{c.beginPath();c.arc(a,d,count<150?4:2.4,0,7);c.fill()}
+ }
+ background=c.getImageData(0,0,c.canvas.width,c.canvas.height)
+ $('coverage').textContent=fmt(valid)+' defined pairs · '+fmt(count-valid)+' undefined · Overlapping points may coincide.'
+ marker()
+}
+function marker(){
+ const c=$('plot').getContext('2d'),a=points[chosen*2],d=points[chosen*2+1]
+ c.putImageData(background,0,0)
+ if(Number.isFinite(a+d)){
+  c.beginPath();c.arc(a,d,6,0,7);c.fillStyle='#ec641e';c.fill();c.lineWidth=2;c.strokeStyle='white';c.stroke()
+ }
+ $('note').textContent=(Number.isFinite(a+d)?'Orange marks the selected matrix.':'Selected pair is undefined.')+' Select a point to inspect it.'
+}
+function histogram(){
+ const j=axis('metric'),freq=Array(20).fill(0)
+ for(let i=0;i<count;i++){
+  const z=unit(values(i)[j],j)
+  if(Number.isFinite(z))freq[Math.max(0,Math.min(19,Math.floor(z*20+1e-12)))]++
+ }
+ const peak=Math.max(4,4*Math.ceil(Math.max(...freq)/4)),{c,l,r,b,top}=frame('hist',j,null,peak),step=(r-l)/20
+ bins={l,step,freq,j}
+ freq.forEach((n,i)=>{c.fillStyle='#108778';c.fillRect(l+i*step+1,b,step-2,-n/peak*(b-top))})
+ $('bin').textContent=fmt(count-stats[j].missing)+' defined scores. Point to a bar for its count.'
+}
+function position(e){const box=e.target.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top]}
+function inspect(e){
+ const [x,y]=position(e)
+ let dist=400,id=-1
+ for(let i=0;i<count;i++){
+  const d=(x-points[2*i])**2+(y-points[2*i+1])**2
+  if(d<dist){dist=d;id=i}
+ }
+ if(id<0){marker();return}
+ if(e.type==='click')selectRow(id)
+ const v=values(id)
+ $('note').textContent='Matrix #'+fmt(id+1)+' · '+['x','y'].map(k=>names[axis(k)]+' '+show(v[axis(k)],axis(k))).join(' · ')
+}
+$('plot').onclick=$('plot').onpointermove=inspect;$('plot').onpointerleave=marker
+$('hist').onpointermove=$('hist').onclick=e=>{
+ const {l,step,freq,j}=bins,i=Math.floor((position(e)[0]-l)/step)
+ const edge=k=>show(j>=17?k/10-1:k/20,j)
+ if(i>=0&&i<20)$('bin').textContent=edge(i)+' to '+edge(i+1)+(i===19?' inclusive':' exclusive')+' · '+fmt(freq[i])+' matrices'
+}
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function png(id){
+ const src=$(id),el=document.createElement('canvas'),c=el.getContext('2d')
+ el.width=Math.max(src.width,1050);el.height=src.height+90;c.fillStyle='white';c.fillRect(0,0,el.width,el.height)
+ c.fillStyle='#132442';c.font='bold 25px system-ui';c.fillText(id==='plot'?'Possible outcomes · Orange marks matrix #'+(chosen+1):'Distribution of '+names[axis('metric')],24,32)
+ c.font='21px system-ui';c.fillText(caption,24,68);c.drawImage(src,(el.width-src.width)/2,90)
+ el.toBlob(blob=>download(blob,id+'.png'))
+}
+$('csv').onclick=()=>{
+ const parts=[['Matrix','TP','FP','FN','TN',...names].join(',')+'\r\n']
+ let chunk=''
+ for(let i=0;i<count;i++){
+  chunk+=[i+1,...cells(i),...values(i).map(v=>Number.isFinite(v)?v:'')].join(',')+'\r\n'
+  if(i%5000===4999){parts.push(new Blob([chunk]));chunk=''}
+ }
+ parts.push(chunk);download(new Blob(parts,{type:'text/csv;charset=utf-8'}),'matrices.csv')
+}
+$('png').onclick=()=>png('plot');$('bars').onclick=()=>png('hist')
+$('ranges').onclick=e=>{if(e.target.dataset.index!==undefined){selectRow(+e.target.dataset.index);$('plot').scrollIntoView({block:'center'})}}
+$('pick').onchange=$('slide').oninput=e=>selectRow(+e.target.value-1)
+$('prev').onclick=()=>selectRow(chosen-1);$('next').onclick=()=>selectRow(chosen+1)
+$('x').onchange=$('y').onchange=graph;$('metric').onchange=histogram
+$('inputs').oninput=()=>{$('results').hidden=true;$('error').textContent='Press Explore to calculate the new results.'}
+$('inputs').onsubmit=e=>{e.preventDefault();run()}
+$('reset').onclick=()=>{$('inputs').reset();$('x').value=1;$('y').value=0;$('metric').value=2;run()}
+window.onresize=()=>{if(!$('results').hidden){graph();histogram()}}
+run()
+</script></html>
