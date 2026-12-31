@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,simulate,metrics,report,combinedReport}=runInNewContext(core+';({readAccuracy,simulate,metrics,report,combinedReport})')
+const {readAccuracy,estimateCounts,metrics,report,combinedReport}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,report,combinedReport})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -25,16 +25,16 @@ test('Multilabel pooled and weighted scores',()=>{
  near(metrics(d,'weighted').slice(1,4),[5/6,2/3,2/3])
 })
 test('Example accuracy and invalid counts',()=>{
- const d=simulate('single',.9678,10,10000,false)
+ const d=estimateCounts('single',.9678,10,10000,false)
  near(metrics(d,'macro'),[.9678,.967845404469819,.9678,.9677988068733532,.9964222222222224,.9642274612056607,.9642222222222222])
- assert.throws(()=>simulate('single',.5,10,1,false))
- assert.throws(()=>simulate('multi',.5,0,100,false))
- assert.throws(()=>simulate('single',.5,2,10000001,false))
+ assert.throws(()=>estimateCounts('single',.5,10,1,false))
+ assert.throws(()=>estimateCounts('multi',.5,0,100,false))
+ assert.throws(()=>estimateCounts('single',.5,2,10000001,false))
 })
-test('Simulations are reproducible, preserve totals and have valid counts',()=>{
+test('Estimates are reproducible, preserve totals and have valid counts',()=>{
  for(const task of ['binary','single','multi'])for(const n of [10,101,10000])for(const skew of [false,true])for(const a of [0,.01,.3333,.5,.9678,1]){
-  const k=task==='binary'?2:10,d=simulate(task,a,k,n,skew)
-  assert.deepEqual(d,simulate(task,a,k,n,skew))
+  const k=task==='binary'?2:10,d=estimateCounts(task,a,k,n,skew)
+  assert.deepEqual(d,estimateCounts(task,a,k,n,skew))
   assert.equal(d.correct,Math.round(a*n))
   for(let i=0;i<k;i++){
    assert.ok(d.hit[i]<=Math.min(d.pred[i],d.actual[i]))
@@ -75,7 +75,7 @@ test('Multilabel exact matches, pooled Jaccard, Hamming loss and label accuracy'
 })
 test('One table retains every metric and distinguishes individual and averaged scores',()=>{
  for(const task of ['binary','single','multi']){
-  const d=simulate(task,.9,task==='binary'?2:5,100,false)
+  const d=estimateCounts(task,.9,task==='binary'?2:5,100,false)
   const rows=combinedReport(task,d,'macro',1)
   const original=['core','advanced','detail'].flatMap(part=>report(task,part,d,'macro',1))
   assert.equal(rows.length,task==='binary'?20:21)
