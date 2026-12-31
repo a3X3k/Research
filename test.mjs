@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,estimateCounts,metrics,report,combinedReport}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,report,combinedReport})')
+const {readAccuracy,estimateCounts,metrics,combinedReport}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -14,10 +14,9 @@ test('Accuracy input',()=>{
  assert.equal(readAccuracy('1%'),.01)
  for(const s of ['nan','','-1','101%','12x'])assert.throws(()=>readAccuracy(s))
 })
-test('Binary positive class, MCC and kappa',()=>{
+test('Binary macro scores, MCC and kappa',()=>{
  const d={actual:[3,2],pred:[2,3],hit:[2,2],correct:4,n:5}
- near(metrics(d,'binary',1),[.8,2/3,1,.8,2/3,2/3,8/13])
- near(metrics(d,'binary',0),[.8,1,2/3,.8,1,2/3,8/13])
+ near(metrics(d,'macro'),[.8,5/6,5/6,.8,5/6,2/3,8/13])
 })
 test('Multilabel pooled and weighted scores',()=>{
  const d={actual:[2,1],pred:[1,2],hit:[1,1],correct:2,n:4,multi:true}
@@ -49,50 +48,39 @@ test('Estimates are reproducible, preserve totals and have valid counts',()=>{
   }else assert.equal(sum(d.actual)+sum(d.pred)-2*sum(d.hit),n-d.correct)
  }
 })
-test('Binary diagnostics are based on positive-class counts',()=>{
+function values(task,d,avg){
+ return Object.fromEntries(combinedReport(task,d,avg).map(([key,,v])=>[key,v]))
+}
+test('Binary results are independent of positive class choice',()=>{
  const d={actual:[70,30],pred:[66,34],hit:[60,24],correct:84,n:100}
- const values=view=>report('binary',view,d,'binary',0).map(row=>row[1])
- near(values('advanced'),[(.8+6/7)/2,Math.sqrt(.8*6/7),.8+6/7-1,1/7,.2,60/66])
- near(values('detail'),[24,10,6,60,120/166,120/154,24/40])
+ const v=values('binary',d,'macro')
+ near([v['Balanced accuracy'],v['G-mean'],v['Youden’s J']],[(.8+6/7)/2,Math.sqrt(.8*6/7),.8+6/7-1])
+ const swapped={actual:[30,70],pred:[34,66],hit:[24,60],correct:84,n:100}
+ for(const avg of ['macro','weighted','micro'])near(Object.values(values('binary',d,avg)),Object.values(values('binary',swapped,avg)))
 })
 test('Multiclass balanced accuracy remains macro recall',()=>{
  const d={actual:[5,3,2],pred:[6,2,2],hit:[4,2,1],correct:7,n:10}
  for(const avg of ['micro','weighted','macro']){
-  const advanced=report('single','advanced',d,avg,0)
-  assert.equal(advanced[0][1],(.8+2/3+.5)/3)
-  assert.ok(advanced.every(row=>row[1]>=0&&row[1]<=1))
+  assert.equal(values('single',d,avg)['Balanced accuracy'],(.8+2/3+.5)/3)
  }
- near(report('single','detail',d,'macro',2).map(r=>r[1]),[2,2,.5,.5,.5,7/8,1/3])
 })
 test('Multilabel exact matches, pooled Jaccard, Hamming loss and label accuracy',()=>{
  const d={actual:[2,1],pred:[1,2],hit:[1,1],correct:2,n:4,multi:true}
- const core=report('multi','core',d,'micro',0)
- const advanced=report('multi','advanced',d,'micro',0)
- assert.equal(core[0][1],.5)
- assert.equal(core[4][1],.25)
- assert.equal(advanced[0][1],.75)
- assert.equal(advanced[3][1],.5)
+ const v=values('multi',d,'micro')
+ near([v['Exact match'],v.Jaccard,v['Hamming loss'],v['Label accuracy']],[.5,.5,.25,.75])
 })
-test('One table retains every metric and distinguishes individual and averaged scores',()=>{
+test('One row per model metric with no individual class results',()=>{
  for(const task of ['binary','single','multi']){
   const d=estimateCounts(task,.9,task==='binary'?2:5,100,false)
-  const rows=combinedReport(task,d,'macro',1)
-  const original=['core','advanced','detail'].flatMap(part=>report(task,part,d,'macro',1))
-  assert.equal(rows.length,task==='binary'?20:21)
-  rows.forEach(([,scope,value,type],i)=>{
-   assert.ok(scope)
-   assert.equal(value,original[i][1])
-   assert.equal(type,original[i][2])
-  })
-  assert.equal(rows[0][1],'Overall')
-  assert.equal(rows.at(-1)[1],task==='binary'?'Positive class':task==='single'?'Class 2':'Label 2')
-  assert.equal(new Set(rows.map(r=>r[0]+' '+r[1])).size,rows.length)
+  const rows=combinedReport(task,d,'macro')
+  assert.equal(rows.length,task==='binary'?16:task==='single'?14:15)
+  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length)
+  for(const [,scope] of rows)assert.ok(['Overall','Pooled','All labels','Macro','Macro recall'].includes(scope))
  }
 })
-
 test('Each calculator uses only the main form and a single table',()=>{
  const page=readFileSync(new URL('./index.html',import.meta.url),'utf8')
  assert.equal(page.match(/<table\b/g).length,1)
- assert.doesNotMatch(page,/<details\b|<footer\b|id="(?:batch|time|train|runs|extras|guide)"/)
+ assert.doesNotMatch(page,/<details\b|<footer\b|id="(?:batch|time|train|runs|extras|guide|which|detailLabel|binaryOption)"/)
  for(const id of page.matchAll(/\$\('([\w-]+)'\)/g))assert.ok(page.includes('id="'+id[1]+'"'),id[1])
 })
