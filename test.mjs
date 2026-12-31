@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,estimateCounts,metrics,combinedReport,parseHistory}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,parseHistory})')
+const {readAccuracy,estimateCounts,metrics,combinedReport,illustrate}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,illustrate})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -84,16 +84,26 @@ test('Each calculator uses only the main form and a single table',()=>{
  assert.doesNotMatch(page,/<details\b|<footer\b|id="(?:batch|time|train|runs|extras|guide|which|detailLabel|binaryOption)"/)
  for(const id of page.matchAll(/\$\('([\w-]+)'\)/g))assert.ok(page.includes('id="'+id[1]+'"'),id[1])
 })
-test('Epoch values support either scale, paired series and a final test point',()=>{
- const a=parseHistory(['70%, 80%, 90%','65\n75\n84','81','','',''],100)
- assert.equal(a.n,3)
- assert.equal(a.series[2].length,1)
- const b=parseHistory(['.7 .8 .9','','.68 .74 .81','.6, .4, .2','','.27'],1)
- near(b.series[0],[70,80,90])
- near(b.series[2],[68,74,81])
- near(b.series[3],[.6,.4,.2])
- assert.equal(parseHistory(['','','','1,0.9,0.67','',''],100).n,3)
+test('Final testing accuracy equals the input for every epoch count',()=>{
+ for(const a of [0,.25,.9678,.9999,1])for(const n of [1,2,5,100,10000]){
+  const {accuracy,loss}=illustrate(a,n)
+  assert.equal(accuracy[2].at(-1),a)
+  for(const v of [...accuracy,...loss])assert.equal(v.length,n)
+  assert.ok(accuracy.every(v=>v.every(x=>x>=0&&x<=1)))
+  assert.ok(loss.every(v=>v.every(x=>Number.isFinite(x)&&x>=0)))
+ }
 })
-test('A single final score cannot reconstruct training history',()=>{
- for(const v of [['90','','','','',''],['1,2,3','1,2','','','',''],['88,105','','','','',''],['90,,92','','','','','']])assert.throws(()=>parseHistory(v,100))
+test('Only positive integer epoch counts up to 10000 are accepted',()=>{
+ for(const n of [0,-1,2.5,NaN,10001])assert.throws(()=>illustrate(.9,n))
+ assert.deepEqual(illustrate(.9,20),illustrate(.9,20))
+})
+test('All chart exports include the illustration label',()=>{
+ const src=readFileSync(new URL('./index.html',import.meta.url),'utf8')
+ const plot=runInNewContext(src.slice(src.indexOf('function chartSVG('),src.indexOf('let historyData'))+';chartSVG')
+ for(const kind of ['accuracy','loss'])for(const small of [true,false])for(const n of [1,100,500]){
+  const svg=plot(kind,illustrate(.9678,n)[kind],small)
+  assert.match(svg,/Illustrative/)
+  assert.match(svg,/Not measured training data/)
+  assert.doesNotMatch(svg,/NaN|Infinity/)
+ }
 })
