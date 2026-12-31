@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c1329">
-<meta name="description" content="Simulate one set of binary, multiclass or multilabel classification metrics from accuracy and dataset assumptions.">
-<title>Metric Atlas · Classification simulator</title>
+<meta name="description" content="Estimate binary, multiclass or multilabel classification metrics from accuracy and dataset assumptions.">
+<title>Metric Atlas · Classification calculator</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--bg:#f1f4fa;--ink:#142039;--muted:#586782;--panel:#fff;--edge:#dde3ef;--sub:#f5f7fc;--input:#fff;--accent:#5346ca;--tint:#efedff;--good:#067468;--mint:#e2f8f2;--shadow:0 9px 28px #1d305709,0 2px 4px #1d305704}
@@ -66,8 +66,8 @@ fieldset{border:0;padding:0;display:flex;align-items:center;gap:4px;border-radiu
 #result{margin-top:20px;overflow:hidden}
 .result-head{padding:22px 28px 20px}
 h2{font-size:21px;letter-spacing:-.65px;font-weight:650}
-.badge{font-size:11px;font-weight:670;letter-spacing:.2px;color:var(--good);background:var(--mint);padding:4px 10px;border-radius:25px;gap:6px}
-.badge:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
+
+
 #caption{font-size:13px;color:var(--muted);margin-top:4px}
 #copy{border:1px solid var(--edge);padding:9px 14px}
 @media(max-width:1100px){
@@ -99,7 +99,7 @@ fieldset{width:100%}
 .control svg:not(.down){display:none}.control .down{right:7px}
 #controls .hint{margin-top:12px}
 #result{margin-top:14px}
-h2{font-size:18px}.badge{font-size:10px;padding:3px 7px}
+h2{font-size:18px}
 .result-head .inline{gap:7px}
 #caption{font-size:12px}
 #copy{padding:8px}.copy-label{display:none}
@@ -194,7 +194,7 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <button id="theme" aria-label="Switch to dark mode"><svg class="icon"><use href="#moon"/></svg></button>
 </div></nav>
 <div class="wrap hero">
-<div class="eyebrow">Classification simulator</div>
+<div class="eyebrow">Classification calculator</div>
 <h1 id="heading" tabindex="-1">Which results do you want?</h1>
 <p id="subtitle">Choose the classification task that matches your dataset.</p>
 </div>
@@ -221,10 +221,10 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <span class="open">View multilabel results <span aria-hidden="true">→</span></span>
 </a>
 </div>
-<p class="helper" id="homeNote">Simulated scores only. Accuracy alone cannot determine actual model performance.</p>
+<p class="helper" id="homeNote">Scores are estimates based on your inputs and assumed error patterns.</p>
 </div>
 <div id="inside" hidden>
-<section id="controls" aria-label="Simulation settings">
+<section id="controls" aria-label="Calculator settings">
 <div class="switcher">
 <a id="return" href="#home"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>All categories</a>
 <button id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
@@ -242,7 +242,7 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 </section>
 <section id="result" aria-labelledby="title" aria-live="polite">
 <div class="result-head row">
-<div><div class="inline"><h2 id="title">Estimated scores</h2><span class="badge inline">Simulated</span></div>
+<div><h2 id="title">Estimated scores</h2>
 <p id="caption"></p></div>
 
 <button id="copy" aria-label="Copy all results" title="Copy all results"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5v-.5A2.5 2.5 0 0 0 12.5 2h-8A2.5 2.5 0 0 0 2 4.5v8A2.5 2.5 0 0 0 4.5 15H5"/></svg><span class="copy-label">Copy table</span></button>
@@ -265,7 +265,7 @@ function readAccuracy(value){
 function counts(k,n,multi=false){
  return {n,multi,correct:0,actual:new Float64Array(k),pred:new Float64Array(k),hit:new Float64Array(k)}
 }
-function simulate(task,a,k,n,skew){
+function estimateCounts(task,a,k,n,skew){
  const multi=task==='multi'
  requireThat(Number.isInteger(n)&&n>=1&&n<=1e7,'Enter a whole test size from 1 to 10,000,000.')
  requireThat(Number.isInteger(k)&&k>=2&&k<=10000,'Enter a whole class or label count from 2 to 10,000.')
@@ -432,7 +432,7 @@ function route(){
  const info=categories[category]
  $('heading').textContent=info?info[0]+' results':'Which results do you want?'
  $('subtitle').textContent=info?info[1]:'Choose the classification task that matches your dataset.'
- document.title=info?info[0]+' results · Metric Atlas':'Metric Atlas · Classification simulator'
+ document.title=info?info[0]+' results · Metric Atlas':'Metric Atlas · Classification calculator'
  if(info){
   task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
   $('binaryOption').hidden=task!=='binary'
@@ -462,14 +462,14 @@ function update(){
   requireThat(task!=='single'||k>=3,'Multiclass requires at least three classes. For two, choose Binary.')
   const skew=$('dist').value==='skew',avg=$('avg').value
   const key=[task,a,k,n,skew].join('/')
-  if(cacheKey!==key){data=simulate(task,a,k,n,skew);cacheKey=key}
+  if(cacheKey!==key){data=estimateCounts(task,a,k,n,skew);cacheKey=key}
   $('which').max=k
   const idx=!binary?$('which').valueAsNumber-1:0
   requireThat(Number.isInteger(idx)&&idx>=0&&idx<k,'Choose a number between 1 and '+fmt(k)+'.')
   const rows=combinedReport(task,data,avg,idx)
   const formatted=rows.map(([name,scope,v,type])=>[name,scope,!Number.isFinite(v)?'—':type==='%'?percent(v):type==='count'?String(v):v.toFixed(6)])
   const method=$('avg').selectedOptions[0].text
-  $('title').textContent=categories[category][0]+' metrics'
+  $('title').textContent='Estimated scores'
   $('caption').textContent=fmt(data.correct)+' of '+fmt(n)+(multi?' exact matches':' correct')+' · '+fmt(k)+(multi?' labels':' classes')+' · '+method
   const fragment=document.createDocumentFragment()
   for(const [name,scope,value] of formatted){
@@ -483,7 +483,7 @@ function update(){
    tr.append(th,label,score);fragment.append(tr)
   }
   $('output').replaceChildren(fragment)
-  copyText=['Metric Atlas · '+categories[category][0]+' · Simulated scores · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),'Metric\tScope\tResult',...formatted.map(r=>r.join('\t'))].join('\n')
+  copyText=['Metric Atlas · '+categories[category][0]+' · Estimated scores · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),'Metric\tScope\tResult',...formatted.map(r=>r.join('\t'))].join('\n')
   $('message').textContent='';$('result').hidden=false
  }catch(err){$('message').textContent=err.message;$('result').hidden=true;copyText=''}
 }
@@ -506,7 +506,7 @@ $('theme').onclick=()=>{
  try{localStorage.setItem('metric-atlas-theme',dark?'dark':'light')}catch{}
 }
 try{theme(localStorage.getItem('metric-atlas-theme')==='dark')}catch{}
-// Decorative contour lines in the masthead. Independent of the simulation.
+// Decorative contour lines in the masthead. Independent of the scores.
 function landscape(){
  const el=$('landscape'),ctx=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight
  const d=Math.min(2,window.devicePixelRatio||1)
