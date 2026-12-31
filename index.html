@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Best possible scores by accuracy</title>
+<title>Classification scores from accuracy</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7fb;color:#142744;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -32,14 +32,14 @@ th,td{text-align:center}
 </head>
 <body>
 <main>
-<h1>Best possible scores by accuracy</h1>
+<h1>Classification scores from accuracy</h1>
 <label for="accuracy">Enter accuracy</label>
 <input id="accuracy" type="text" inputmode="decimal" value="0.925" autocomplete="off" aria-describedby="hint error">
 <small id="hint">Enter a decimal or percentage. 0.925, 92.5 and 92.5% all mean 92.5%. For one percent, type 1%.</small>
 <p id="error" role="alert"></p>
 <section id="results">
 <div class="intro" aria-live="polite"><h2 id="heading"></h2>
-<p>Each score is the highest possible for that metric. One model may not achieve all four together.</p></div>
+<p>These scores illustrate one possible model. Accuracy alone cannot reveal your model’s actual scores.</p></div>
 <div class="scroll">
 <table aria-labelledby="heading">
 <thead><tr><th>Precision</th><th>Recall</th><th>F1 score</th><th>Specificity</th></tr></thead>
@@ -73,27 +73,30 @@ function rate(num,den){
  if(num<den&&value===10000n)return '>99.99%'
  return String(value/100n)+'.'+String(value%100n).padStart(2,'0')+'%'
 }
-// Maximize each defined metric separately, with no restriction on class balance.
-function maxima({n,correct}){
- const best=correct===0n?'0.00%':'100.00%'
- return [best,best,rate(2n*correct,n+correct),best]
+// One illustrative population with two positive cases per three negatives.
+// Both classes have the entered accuracy. Multiplying N by five keeps exact counts.
+function matrix({n,correct}){
+ const errors=n-correct
+ return {tp:2n*correct,fn:2n*errors,tn:3n*correct,fp:3n*errors}
+}
+function scores(data){
+ const {tp,fn,tn,fp}=matrix(data)
+ return [rate(tp,tp+fp),rate(tp,tp+fn),rate(2n*tp,2n*tp+fp+fn),rate(tn,tn+fp)]
 }
 const el=id=>document.getElementById(id)
 function calculate(){
  const raw=el('accuracy').value
  try{
   const data=parseAccuracy(raw)
-  el('heading').textContent='Maximum scores at '+data.pct+' accuracy'
+  el('heading').textContent='One example at '+data.pct+' accuracy'
   const row=document.createElement('tr')
-  for(const score of maxima(data)){
+  for(const score of scores(data)){
    const cell=document.createElement('td')
    cell.textContent=score
    row.append(cell)
   }
   el('rows').replaceChildren(row)
-  el('note').textContent=data.correct===0n?'At zero accuracy, every prediction is wrong. All four scores are zero when defined.':
-   data.correct===data.n?'Perfect accuracy gives perfect scores when both classes are present.':
-   'With any mix of positive and negative cases allowed, precision, recall and specificity can each reach 100% separately. Only the F1 maximum changes with accuracy.'
+  el('note').textContent='This example assumes 40% positive and 60% negative cases, with the same error rate in both groups. That’s why recall and specificity equal the accuracy.'
   el('results').hidden=false;el('error').textContent=''
  }catch(e){
   el('results').hidden=true;el('error').textContent=raw.trim()?e.message:''
