@@ -53,3 +53,12 @@ The curves tab has one input, the number of epochs (1 to 10,000). The last testi
 These are illustrative charts. The calculator uses a fixed seed and a rising trend for accuracy and a separate decay model for loss. The shaded areas show differences between the example series. The inputs cannot reconstruct training history, validation results, test trajectories or measured loss. Use recorded epoch logs for experimental reporting.
 
 PNG and SVG exports use a white plot background in either theme. The explanation stays on the page. When sharing a chart or table, identify it as an illustration based on assumptions.
+
+## ROC comparison
+
+[Open the standalone ROC comparison](https://sabhishek.in/Research/#roc). Enter your model first, then add comparison rows. The first model is red and appears first in the legend. Scores can use fractions or percentages. The optional reference example loads eight user-supplied AUC values.
+
+- **Accuracy** uses a hypothetical binary model with two normal score distributions of equal variance. The assumed threshold is halfway between their means, so sensitivity and specificity both equal the supplied accuracy. Under these assumptions the standardized separation is 2 Φ⁻¹(accuracy) and the estimated AUC is Φ(√2 Φ⁻¹(accuracy)), where Φ is the standard normal CDF. The legend marks these as estimates. This is not a general conversion from accuracy to AUC.
+- **AUC** uses the supplied area directly. The standardized separation is √2 Φ⁻¹(AUC). In both modes the curve is defined by TPR = Φ(Φ⁻¹(FPR) + separation).
+
+These shapes are illustrative. Scores alone cannot recover empirical threshold data. Use true labels and continuous prediction scores for experimental ROC reporting. The red dashed diagonal indicates chance. Save charts as ROC.png or ROC.svg.
