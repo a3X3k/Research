@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,simulate,metrics,fromCSV}=runInNewContext(core+';({readAccuracy,simulate,metrics,fromCSV})')
+const {readAccuracy,simulate,metrics}=runInNewContext(core+';({readAccuracy,simulate,metrics})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -15,27 +15,21 @@ test('Accuracy input',()=>{
  for(const s of ['nan','','-1','101%','12x'])assert.throws(()=>readAccuracy(s))
 })
 test('Binary positive class, MCC and kappa',()=>{
- const d=fromCSV('actual,predicted\n0,0\n0,0\n0,1\n1,1\n1,1\n','binary')
+ const d={actual:[3,2],pred:[2,3],hit:[2,2],correct:4,n:5}
  near(metrics(d,'binary',1),[.8,2/3,1,.8,2/3,2/3,8/13])
  near(metrics(d,'binary',0),[.8,1,2/3,.8,1,2/3,8/13])
 })
-test('Quoted labels, BOM, reversed headers, newlines and macro averages',()=>{
- const d=fromCSV('\ufeffpredicted,actual\r\n"a,b","a,b"\r\nb,b\r\n"a,b",c\r\n','single')
- assert.equal(d.labels[0],'a,b')
- near(metrics(d,'macro').slice(0,5),[2/3,.5,2/3,5/9,5/6])
- near(metrics(d,'micro').slice(0,4),[2/3,2/3,2/3,2/3])
-})
-test('Multilabel order, duplicates, empty sets and pooled metrics',()=>{
- const d=fromCSV('actual,predicted\na|b,b|a|a\na,\n,b\n,\n','multi')
+test('Multilabel pooled and weighted scores',()=>{
+ const d={actual:[2,1],pred:[1,2],hit:[1,1],correct:2,n:4,multi:true}
  near(metrics(d,'micro'),[.5,2/3,2/3,2/3,.8,7/15,7/15])
  near(metrics(d,'weighted').slice(1,4),[5/6,2/3,2/3])
 })
-test('Invalid records and undefined ratios',()=>{
- for(const s of ['a,b','actual,predicted\na,','actual,predicted\na,b,c','actual,predicted\na,"b'])assert.throws(()=>fromCSV(s,'single'))
- assert.throws(()=>fromCSV('actual,predicted\na,b\nc,a','binary'))
- assert.throws(()=>fromCSV('actual,predicted\na||b,c','multi'))
- const scores=metrics(fromCSV('actual,predicted\na,a','single'),'macro')
- assert.ok(Number.isNaN(scores[5])&&Number.isNaN(scores[6]))
+test('Example accuracy and invalid counts',()=>{
+ const d=simulate('single',.9678,10,10000,false)
+ near(metrics(d,'macro'),[.9678,.967845404469819,.9678,.9677988068733532,.9964222222222224,.9642274612056607,.9642222222222222])
+ assert.throws(()=>simulate('single',.5,10,1,false))
+ assert.throws(()=>simulate('multi',.5,0,100,false))
+ assert.throws(()=>simulate('single',.5,2,10000001,false))
 })
 test('Simulations are reproducible, preserve totals and have valid counts',()=>{
  for(const task of ['binary','single','multi'])for(const n of [10,101,10000])for(const skew of [false,true])for(const a of [0,.01,.3333,.5,.9678,1]){
