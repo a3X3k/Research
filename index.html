@@ -139,6 +139,78 @@ td:before{font-size:11px}
 #copy{position:absolute;top:13px;right:12px}.result-head{position:relative}.result-head h2{font-size:17px}
 tbody tr{grid-template-columns:repeat(6,1fr)}td:nth-child(n){grid-column:span 2;font-size:17px}td:first-child{grid-column:span 6;display:flex;align-items:center;justify-content:center;gap:4px;border-right:none}td:first-child:before{margin:0 8px 0 0;font-size:13px;color:inherit}td:first-child small{margin:0}td:nth-child(4){border-right:none}
 }
+#home{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.choice{padding:26px;display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:20px;background:var(--panel);box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;--hue:var(--accent);--wash:var(--tint)}
+.choice:hover{transform:translateY(-4px);border-color:var(--hue);box-shadow:0 12px 28px #15213a16}
+.choice:first-child{--hue:var(--good);--wash:var(--mint)}
+.choice:last-child{--hue:#a3461a;--wash:#fff0df}
+.dark .choice:last-child{--hue:#ffbc8c;--wash:#432c2c}
+.choice h2{font-size:25px;letter-spacing:-1px}
+.choice p,.helper{color:var(--muted);font-size:14px;line-height:1.55}
+.choice p{margin:5px 0 20px;flex:1}
+.choice .sample{padding:16px 0;margin-bottom:18px;border-block:1px solid var(--edge);font-size:13px;line-height:1.7}
+.sample b,.open{color:var(--hue);font-weight:650}
+.open{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.art{display:flex;align-items:center;justify-content:center;gap:10px;height:104px;background:var(--wash);color:var(--hue);border-radius:13px;margin-bottom:19px}
+.art i{font:600 14px system-ui;display:grid;place-items:center;width:39px;height:39px;border:1px dashed currentColor;border-radius:50%}
+.art i.on{background:var(--hue);border:1px solid var(--hue);color:var(--panel);box-shadow:0 0 0 4px var(--panel)}
+.choice:nth-child(2) .art i{border-radius:10px}
+.choice:nth-child(3) .art i{border-radius:8px 18px 18px 8px}
+#return{font-size:14px;color:var(--accent);font-weight:650;display:inline-flex;align-items:center;gap:8px;padding:6px 0}
+#return svg{transform:rotate(180deg)}
+#buttons{display:flex;gap:4px;flex-wrap:wrap;background:var(--sub);border-radius:12px;padding:4px}
+#buttons button[aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:var(--shadow)}
+#buttons button{flex:1;white-space:nowrap}
+#inside .switcher{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#buttons button:hover{color:var(--accent)}
+#controls{padding-top:18px}
+#extras{margin:16px 0;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:10px 22px}
+#extras summary{width:100%;justify-content:space-between}
+#extras summary:after{content:'+';font-size:20px}
+#extras[open] summary:after{content:'−'}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:12px 0}
+.tools h3{margin:0 0 5px;color:var(--ink);font-size:16px}
+.tools label{display:block;margin:12px 0 0;font-weight:600}
+.tools input{display:block;width:100%;border:1px solid var(--edge);background:var(--input);padding:10px;border-radius:8px;font-size:15px;margin-top:4px}
+.tools output{display:block;margin-top:12px;color:var(--accent);font-weight:600;font-size:14px}
+#taskHelp{margin-top:8px}
+#homeNote{margin:25px auto;text-align:center;font-size:13px}
+#detailLabel{margin-top:10px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+#detailLabel select{max-width:180px;border:1px solid var(--edge);background:var(--input);padding:7px;border-radius:7px}
+#result td{font-size:clamp(16px,1.65vw,23px)}
+#result th{white-space:normal;padding-inline:4px}
+h1{font-size:clamp(34px,3.8vw,54px)}
+@media(max-width:980px){
+#home{gap:12px}.choice{padding:18px}.art{gap:8px;height:86px}.art i{width:32px;height:32px}
+#inside .switcher{align-items:start}#buttons{width:100%;order:3}
+#result td{font-size:18px}
+}
+@media(max-width:690px){
+#home,.tools{grid-template-columns:1fr}
+.choice{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:16px}
+.choice h2{font-size:21px}.choice p{margin-bottom:8px;font-size:13px}
+.choice .sample{grid-column:1/-1;padding:8px 0 0;margin:0;border-bottom:0;font-size:12px}
+.art{grid-column:2;grid-row:1/3;padding:8px;height:65px;align-self:center;margin:0}
+.art i{width:24px;height:24px;font-size:11px}
+.art i.on{box-shadow:0 0 0 2px var(--panel)}
+.open{grid-column:1/-1;margin-top:8px;font-size:13px}
+#buttons button{font-size:12px;padding:9px 6px}
+#reset{position:static;color:var(--muted);padding:6px}
+.hero{padding-bottom:58px}.hero p{max-width:88%}
+#result td{font-size:16px}
+#result td:before{white-space:normal}
+#controls{padding-top:13px}
+#extras{padding:8px 14px}
+#buttons{width:100%;flex-wrap:wrap}
+}
+@media(max-width:440px){#result .result-head h2{font-size:16px}#result .result-head .inline{gap:5px}#detailLabel{width:100%}.choice{column-gap:6px}.art{gap:5px}}
+@media(prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}}
+
+#which{width:90px;background:var(--input);border:1px solid var(--edge);padding:7px;border-radius:8px}
+#heading:focus{outline:none}
+@media(min-width:691px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.three label:nth-child(n){grid-column:span 1}}
+@media(max-width:850px){.six td:nth-child(n){grid-column:span 4}}
+@media(max-width:440px){.six td:nth-child(n){grid-column:span 3;display:table-cell}.six td:first-child:before{margin:0 0 4px;display:block;font-size:11px}}
 </style>
 </head>
 <body>
@@ -158,50 +230,94 @@ tbody tr{grid-template-columns:repeat(6,1fr)}td:nth-child(n){grid-column:span 2;
 </div></nav>
 <div class="wrap hero">
 <div class="eyebrow">Classification simulator</div>
-<h1>Explore your <span>metrics</span></h1>
-<p>Enter accuracy and dataset details to see one possible set of scores.</p>
+<h1 id="heading" tabindex="-1">Which results do you want?</h1>
+<p id="subtitle">Choose the classification task that matches your dataset.</p>
 </div>
 </header>
 <main class="wrap">
+<div id="landing">
+<div id="home">
+<a class="choice" href="#binary" aria-label="Binary results">
+<div class="art" aria-hidden="true"><i>0</i><i class="on">1</i></div>
+<h2>Binary</h2><p>One of two outcomes per sample.</p>
+<div class="sample"><b>Example</b> · Normal or abnormal<br>Explore sensitivity, specificity and false alarms.</div>
+<span class="open">View binary results <span aria-hidden="true">→</span></span>
+</a>
+<a class="choice" href="#multiclass" aria-label="Multiclass results">
+<div class="art" aria-hidden="true"><i>A</i><i class="on">B</i><i>C</i></div>
+<h2>Multiclass</h2><p>One class per sample from three or more choices.</p>
+<div class="sample"><b>Example</b> · Cat, dog or bird<br>Compare class averages and individual class scores.</div>
+<span class="open">View multiclass results <span aria-hidden="true">→</span></span>
+</a>
+<a class="choice" href="#multilabel" aria-label="Multilabel results">
+<div class="art" aria-hidden="true"><i class="on">A</i><i>B</i><i class="on">C</i></div>
+<h2>Multilabel</h2><p>Zero, one or several labels per sample.</p>
+<div class="sample"><b>Example</b> · Rain and wind in one clip<br>Explore exact matches, Hamming loss and label overlap.</div>
+<span class="open">View multilabel results <span aria-hidden="true">→</span></span>
+</a>
+</div>
+<p class="helper" id="homeNote">Each calculator simulates one example from manual inputs. Accuracy alone cannot recover measured scores.</p>
+</div>
+<div id="inside" hidden>
 <section id="controls" aria-label="Simulation settings">
-<div class="row">
-<fieldset aria-label="Classification type"><div class="tabs">
-<label><input type="radio" name="task" value="binary"><span><svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="12" r="4"/><circle cx="18" cy="12" r="4"/></svg>Binary</span></label>
-<label><input type="radio" name="task" value="single" checked><span><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Multiclass</span></label>
-<label><input type="radio" name="task" value="multi"><span><svg class="icon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Multilabel</span></label>
-</div></fieldset>
+<div class="switcher">
+<a id="return" href="#home"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>All categories</a>
+<div id="buttons" role="group" aria-label="Results to show">
+<button data-view="core" aria-pressed="true">Core scores</button>
+<button data-view="advanced" aria-pressed="false">Advanced</button>
+<button data-view="detail" id="detail" aria-pressed="false">By class</button>
+</div>
 <button id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
 </div>
 <div class="grid" id="inputs">
 <label><span id="accLabel">Accuracy</span><span class="control"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><input id="acc" inputmode="decimal" value="96.78%" autocomplete="off" aria-describedby="hint"></span></label>
 <label id="classesLabel"><span id="countLabel">Number of classes</span><span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M9 3 5 21M19 3l-4 18M3 9h19M2 15h19"/></svg><input id="classes" inputmode="numeric" type="number" value="10" min="2" max="10000"></span></label>
 <label>Test samples<span class="control"><svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><input id="size" inputmode="numeric" type="number" value="10000" min="1" max="10000000"></span></label>
-<label>Class distribution<span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20v-5m5 5V8m5 12V4m5 16v-9"/></svg><select id="dist"><option value="unknown">Unknown</option><option value="even">Balanced</option><option value="skew">Imbalanced</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
-<label>Averaging<span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg><select id="avg"><option value="macro">Macro</option><option value="micro">Micro</option><option value="weighted">Weighted</option><option value="binary" id="binaryOption" hidden>Positive class</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
+<label><span id="distLabel">Class distribution</span><span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20v-5m5 5V8m5 12V4m5 16v-9"/></svg><select id="dist"><option value="unknown">Unknown</option><option value="even">Balanced</option><option value="skew">Imbalanced</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
+<label id="avgLabel">Averaging<span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg><select id="avg"><option value="macro">Macro</option><option value="micro">Micro</option><option value="weighted">Weighted</option><option value="binary" id="binaryOption" hidden>Positive class</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
 </div>
 <p class="hint inline" id="hint"><svg class="icon"><use href="#help"/></svg><span>Enter 0.9678 or 96.78% for the same accuracy. Type 1% for one percent. <span id="assumption"></span></span></p>
+<label id="detailLabel" hidden><span id="indexLabel">Class number</span><input type="number" id="which" min="1" value="1"></label>
 <p id="message" role="alert"></p>
 </section>
 <section id="result" aria-labelledby="title" aria-live="polite">
 <div class="result-head row">
 <div><div class="inline"><h2 id="title">Estimated scores</h2><span class="badge inline">Simulated</span></div>
 <p id="caption"></p></div>
+
 <button id="copy" aria-label="Copy simulated scores" title="Copy simulated scores"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5v-.5A2.5 2.5 0 0 0 12.5 2h-8A2.5 2.5 0 0 0 2 4.5v8A2.5 2.5 0 0 0 4.5 15H5"/></svg><span class="copy-label">Copy table</span></button>
 </div>
-<table aria-labelledby="title"><thead><tr><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 score</th><th>Specificity</th><th>MCC</th><th>Cohen’s κ</th></tr></thead><tbody id="output"></tbody></table>
+<table id="scores" aria-labelledby="title"><thead id="headers"></thead><tbody id="output"></tbody></table>
 <div class="note inline"><svg class="icon"><use href="#help"/></svg><p><strong>Simulated example.</strong> Accuracy alone cannot determine your model’s actual scores. <span id="notice"></span><span id="feedback" role="status"></span></p></div>
 </section>
+<details id="extras">
+<summary>Model efficiency &amp; repeated runs</summary>
+<p>These calculations use your measurements separately from the simulation above.</p>
+<div class="tools">
+<div><h3>Inference speed</h3>
+<p>Time a batch on one device using the same conditions for each model.</p>
+<label>Samples processed<input id="batch" type="number" min="1" placeholder="e.g. 100"></label>
+<label>Total inference time (ms)<input id="time" type="number" min="0" step="any" placeholder="e.g. 250"></label>
+<output id="speed" aria-live="polite"></output></div>
+<div><h3>Run-to-run variation</h3>
+<p id="runHint"></p>
+<label>Test accuracies (%)<input id="runs" placeholder="e.g. 95.2, 96.1, 95.8"></label>
+<label>Mean training accuracy (%) · optional<input id="train" type="number" min="0" max="100" step="any" placeholder="e.g. 98.2"></label>
+<output id="spread" aria-live="polite"></output></div>
+</div></details>
 <details id="guide">
 <summary><svg class="icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>How the simulation works<svg class="icon down"><use href="#chev"/></svg></summary>
 <div class="guide">
-<p><b>Dataset assumptions</b>Unknown and balanced use approximately equal class sizes. Imbalanced assigns one sample per class, then distributes the rest by weights 1, ½, ⅓ and so on. A fixed random seed selects which predictions are wrong and chooses a different class for each error. Repeating your inputs gives the same example.</p>
-<p><b>Multilabel classification</b>Accuracy measures exact label-set matches. Each failed sample has one wrong label. Balanced labels appear in about half the samples. Imbalanced labels appear in fractions ½, ⅓, ¼ and so on. Other scores use per-label binary decisions.</p>
+<p id="singleGuide"><b>Dataset assumptions</b>Unknown and balanced use approximately equal class sizes. Imbalanced assigns one sample per class, then distributes the rest by weights 1, ½, ⅓ and so on. A fixed random seed selects which predictions are wrong and chooses a different class for each error. Repeating your inputs gives the same example.</p>
+<p id="multiGuide"><b>Multilabel classification</b>Accuracy measures exact label-set matches. Each failed sample has one wrong label. Balanced labels appear in about half the samples. Imbalanced labels appear in fractions ½, ⅓, ¼ and so on. Other scores use per-label binary decisions.</p>
 <p><b>Which average?</b>Macro gives each class equal weight. Weighted uses the number of actual examples in each class. Micro pools counts first. For single-label tasks, micro precision, recall and F1 equal accuracy. In binary mode, Positive class uses the second class alone.</p>
 <p><b>Reading the table</b>Precision measures how often positive predictions are right. Recall measures how many positives were found. F1 is their harmonic mean, calculated before averaging. Specificity measures how many negatives were correctly rejected.</p>
 <p><b>Correlation and agreement</b>Matthews correlation coefficient (MCC) and Cohen’s kappa (κ) use the whole result, independent of averaging. Both range from −1 to 1. Multilabel scores pool binary label decisions.</p>
+<p><b>Advanced metrics</b><span id="special"></span> NPV measures the fraction of negative predictions that are correct. Jaccard measures overlap divided by union. F0.5 favors precision and F2 favors recall.</p>
+<p><b>What requires more information?</b><span id="taskHelp"></span> Model size, FLOPs and training curves need architecture details or training logs.</p>
 <p><b>Limits and rounding</b>Accuracy uses a whole number of correct samples. A dash indicates an undefined score. Undefined per-class rates count as zero for macro and weighted averages. Simulations illustrate assumptions and cannot replace measured research results.</p>
 </div></details>
-<footer class="row"><span>Metric Atlas</span><span>All calculations run in your browser</span></footer>
+</div><footer class="row"><span>Metric Atlas</span><span>All calculations run in your browser</span></footer>
 </main>
 <script>
 'use strict'
@@ -293,31 +409,137 @@ function metrics(data,avg,positive=0){
  }
  return [correct/n,...scores,mcc,kappa]
 }
+function cells(d,i){
+ const tp=d.hit[i],fp=d.pred[i]-tp,fn=d.actual[i]-tp
+ return [tp,fp,fn,d.n-tp-fp-fn]
+}
+function diagnostic(t,f,g,u){
+ const sensitivity=t/(t+g),specificity=u/(u+f)
+ return [(sensitivity+specificity)/2,Math.sqrt(sensitivity*specificity),
+  sensitivity+specificity-1,f/(u+f),g/(t+g),u/(u+g),t/(t+f+g),
+  5*t/(5*t+4*f+g),5*t/(5*t+f+4*g)]
+}
+function advanced(d,avg){
+ const total=[0,0,0,0],sums=Array(9).fill(0)
+ let weights=0,recall=0
+ for(let i=0;i<d.hit.length;i++){
+  const c=cells(d,i),scores=diagnostic(...c)
+  const w=avg==='weighted'?d.actual[i]:1
+  weights+=w
+  scores.forEach((x,j)=>{if(Number.isFinite(x))sums[j]+=w*x})
+  c.forEach((x,j)=>total[j]+=x)
+  if(d.actual[i])recall+=c[0]/d.actual[i]
+ }
+ const rates=avg==='micro'?diagnostic(...total):sums.map(x=>x/weights)
+ return {rates,balanced:recall/d.hit.length,hamming:(total[1]+total[2])/(d.n*d.hit.length)}
+}
+function report(task,view,d,avg,index){
+ const binary=task==='binary',multi=task==='multi'
+ const pct=(name,v)=>[name,v,'%'],coef=(name,v)=>[name,v,'coef'],count=(name,v)=>[name,v,'count']
+ const basic=(p,r,f,s)=>[pct('Precision',p),pct('Recall',r),pct('F1 score',f),pct('Specificity',s)]
+ if(view==='detail'){
+  const [t,f,g,u]=cells(d,binary?1:index)
+  const diag=diagnostic(t,f,g,u)
+  if(binary)return [count('True positives',t),count('False positives',f),count('False negatives',g),count('True negatives',u),pct('F0.5',diag[7]),pct('F2',diag[8]),pct('Jaccard',diag[6])]
+  return [count('Actual',t+g),count('Predicted',t+f),...basic(...ratios(t,f,g,u)),pct('Jaccard',diag[6])]
+ }
+ if(view==='advanced'){
+  if(binary){
+   const [b,g,j,fp,fn,npv]=diagnostic(...cells(d,1))
+   return [pct('Balanced acc.',b),pct('G-mean',g),coef('Youden’s J',j),pct('False positive rate',fp),pct('False negative rate',fn),pct('NPV',npv)]
+  }
+  const {rates,balanced,hamming}=advanced(d,avg)
+  return [multi?pct('Label accuracy',1-hamming):pct('Balanced acc.',balanced),pct('F0.5',rates[7]),pct('F2',rates[8]),pct('Jaccard',rates[6]),pct('False positive rate',rates[3]),pct('False negative rate',rates[4]),pct('NPV',rates[5])]
+ }
+ const [a,p,r,f,s,m,k]=metrics(d,avg,1)
+ if(multi)return [pct('Exact match',a),pct('Precision',p),pct('Recall',r),pct('F1 score',f),pct('Hamming loss',advanced(d,avg).hamming),coef('Pooled MCC',m),coef('Pooled κ',k)]
+ return [pct('Accuracy',a),...basic(p,r,f,s),coef('MCC',m),coef('Cohen’s κ',k)]
+}
+function runStats(text){
+ const v=text.split(',').map(s=>s.trim())
+ requireThat(v.length>=2&&v.every(s=>/^\d*\.?\d+%?$/.test(s)&&parseFloat(s)<=100),'Enter at least two percentages from 0 to 100 separated by commas.')
+ const values=v.map(parseFloat)
+ const mean=values.reduce((a,b)=>a+b,0)/v.length
+ const sd=Math.sqrt(values.reduce((a,x)=>a+(x-mean)**2,0)/(v.length-1))
+ return {mean,sd}
+}
 const $=id=>document.getElementById(id)
-const fields=Array.from(document.querySelectorAll('th'),x=>x.textContent)
 const fmt=n=>n.toLocaleString('en-US')
 const percent=x=>x>0&&x<.0000005?'<0.0001%':x<1&&x>.9999995?'>99.9999%':(x*100).toFixed(4)+'%'
-let cacheKey='',data,copyText=''
+const categories={
+ binary:['Binary','One of two classes per sample. The second class is treated as positive.','Counts & F-scores'],
+ multiclass:['Multiclass','One class per sample. Compare averages or inspect a single class.','By class'],
+ multilabel:['Multilabel','Each sample can have several labels. Enter the percentage of complete sets that match.','By label']
+}
+let cacheKey='',data,copyText='',category='',task='',view='core'
+const states=new Map()
+const controlIds=['acc','classes','size','dist','avg','batch','time','train','runs']
+function reset(){
+ for(const id of controlIds)$(id).value=$(id).defaultValue||''
+ $('avg').value=task==='binary'?'binary':'macro';$('dist').value='unknown'
+ $('which').value='1'
+}
+function route(){
+ if(category){
+  states.set(category,{values:controlIds.map(id=>$(id).value),view,index:$('which').value})
+ }
+ const key=location.hash.slice(1)
+ category=Object.hasOwn(categories,key)?key:''
+ $('landing').hidden=!!category
+ $('inside').hidden=!category
+ const info=categories[category]
+ $('heading').textContent=info?info[0]+' results':'Which results do you want?'
+ $('subtitle').textContent=info?info[1]:'Choose the classification task that matches your dataset.'
+ document.title=info?info[0]+' results · Metric Atlas':'Metric Atlas · Classification simulator'
+ if(info){
+  task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
+  $('detail').textContent=info[2]
+  $('binaryOption').hidden=task!=='binary'
+  $('classes').min=task==='single'?3:2
+  $('multiGuide').hidden=task!=='multi';$('singleGuide').hidden=task==='multi';$('guide').open=false;$('extras').open=false
+  $('runHint').textContent=task==='multi'?'Use exact-match percentages from comparable test runs.':'Use accuracy percentages from comparable test runs.'
+  $('taskHelp').textContent=task==='binary'?'A ROC curve or precision–recall curve needs prediction scores and real labels at multiple thresholds. Calibration also requires probabilities.':task==='single'?'Top-5 accuracy needs ranked predictions. With five or fewer classes, the top five already cover every class. Class-wise ROC curves need scores for each class.':'Sample-wise Jaccard, ranking loss and average precision need individual label sets or ranking scores. Here Jaccard is calculated per label or from pooled counts.'
+  $('special').textContent=task==='binary'?'Balanced accuracy is the average of sensitivity and specificity. G-mean is their geometric mean. Youden’s J is their sum minus one. These metrics and the error rates use the second class as positive.':task==='single'?'Balanced accuracy is the mean of per-class recalls. Other advanced metrics use one class against all others before the selected averaging method.':'Hamming loss is the fraction of wrong label decisions. Label accuracy equals one minus Hamming loss. Exact match requires all labels on a sample to be correct.'
+  reset()
+  const saved=states.get(category)
+  if(saved)controlIds.forEach((id,i)=>$(id).value=saved.values[i])
+  view=saved?.view||'core'
+  $('which').value=saved?.index||'1'
+  update();toolsUpdate()
+ }
+ window.scrollTo(0,0)
+ landscape()
+ $('heading').focus({preventScroll:true})
+}
 function update(){
- const task=document.querySelector('input[name=task]:checked').value
- const binary=task==='binary',multi=task==='multi'
- $('inputs').classList.toggle('binary',binary)
+ const binary=task==='binary',multi=task==='multi',detail=view==='detail'
+ const showAvg=!detail&&!(binary&&view==='advanced')
+ $('avgLabel').hidden=!showAvg
  $('classesLabel').hidden=binary
- $('binaryOption').hidden=!binary
- if(!binary&&$('avg').value==='binary')$('avg').value='macro'
+ $('inputs').className='grid'+(binary&&!showAvg?' three':binary||!showAvg?' binary':'')
  $('countLabel').textContent=multi?'Number of labels':'Number of classes'
  $('accLabel').textContent=multi?'Exact-match accuracy':'Accuracy'
+ $('distLabel').textContent=multi?'Label distribution':'Class distribution'
  $('assumption').textContent=$('dist').value==='unknown'?'Unknown uses a balanced distribution.':''
  $('feedback').textContent=''
+ $('detailLabel').hidden=!detail||binary
+ $('indexLabel').textContent=multi?'Label number':'Class number'
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))
  try{
   const a=readAccuracy($('acc').value),n=$('size').valueAsNumber,k=binary?2:$('classes').valueAsNumber
+  requireThat(task!=='single'||k>=3,'Multiclass requires at least three classes. For two, choose Binary.')
   const skew=$('dist').value==='skew',avg=$('avg').value
   const key=[task,a,k,n,skew].join('/')
   if(cacheKey!==key){data=simulate(task,a,k,n,skew);cacheKey=key}
-  const scores=metrics(data,avg,1)
-  const values=scores.map((v,i)=>!Number.isFinite(v)?'—':i<5?percent(v):v.toFixed(6))
-  const row=document.createElement('tr')
+  $('which').max=k
+  const idx=detail&&!binary?$('which').valueAsNumber-1:0
+  requireThat(Number.isInteger(idx)&&idx>=0&&idx<k,'Choose a number between 1 and '+fmt(k)+'.')
+  const reportRows=report(task,view,data,avg,idx)
+  const fields=reportRows.map(r=>r[0])
+  const values=reportRows.map(([,v,type])=>!Number.isFinite(v)?'—':type==='%'?percent(v):type==='count'?String(v):v.toFixed(6))
+  const head=document.createElement('tr'),row=document.createElement('tr')
   values.forEach((value,i)=>{
+   const th=document.createElement('th');th.textContent=fields[i];head.append(th)
    const cell=document.createElement('td')
    cell.dataset.label=fields[i]
    if(value.endsWith('%')){
@@ -326,27 +548,48 @@ function update(){
    }else cell.textContent=value
    row.append(cell)
   })
+  $('headers').replaceChildren(head)
   $('output').replaceChildren(row)
-  $('caption').textContent=fmt(data.correct)+' of '+fmt(n)+(multi?' exact matches':' correct')+' · '+fmt(k)+(multi?' labels':' classes')+' · '+$('avg').selectedOptions[0].text
+  $('scores').classList.toggle('six',values.length===6)
+  $('title').textContent=detail?(binary?'Binary outcomes':(multi?'Label ':'Class ')+(idx+1)):view==='advanced'?'Advanced scores':'Core scores'
+  const method=showAvg?$('avg').selectedOptions[0].text:binary?'Positive class':'One vs. rest'
+  $('caption').textContent=fmt(data.correct)+' of '+fmt(n)+(multi?' exact matches':' correct')+' · '+fmt(k)+(multi?' labels':' classes')+' · '+method
   let note=''
-  if(Math.abs(scores[0]-a)>1e-12)note='Accuracy was rounded to a whole number of correct predictions.'
-  else if(multi)note='Each incorrect sample has one wrong label.'
+  if(detail)note=binary?'F0.5 gives more weight to precision, F2 to recall.':'Actual and predicted are counts for this '+(multi?'label.':'class.')
+  else if(view==='advanced')note=$('special').textContent
+  else if(multi)note='Each incorrect sample has one wrong label. MCC and κ pool binary label decisions.'
   else if(avg==='micro')note='Micro precision, recall and F1 equal accuracy for single-label tasks.'
   else if(avg==='binary')note='The second class is positive.'
   else if(!skew)note='Similar class sizes can produce nearly identical scores.'
   else note='This example gives earlier classes more samples.'
+  if(Math.abs(data.correct/n-a)>1e-12)note+=' Accuracy was rounded to a whole number of correct predictions.'
   $('notice').textContent=note+(values.includes('—')?' A dash means the score is undefined.':'')
-  copyText=['Metric Atlas · Simulated example · '+$('caption').textContent+' · '+(multi?'Multilabel':binary?'Binary':'Multiclass')+' · '+(skew?'Imbalanced':'Balanced'),fields.join('\t'),values.join('\t')].join('\n')
+  copyText=['Metric Atlas · Simulated example · '+categories[category][0]+' · '+$('title').textContent+' · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),fields.join('\t'),values.join('\t')].join('\n')
   $('message').textContent='';$('result').hidden=false
  }catch(err){$('message').textContent=err.message;$('result').hidden=true;copyText=''}
 }
-document.querySelectorAll('input[name=task],select').forEach(el=>el.onchange=update)
-for(const id of ['acc','size','classes'])$(id).oninput=update
-$('reset').onclick=()=>{
- document.querySelector('input[value=single]').checked=true
- for(const id of ['acc','classes','size'])$(id).value=$(id).defaultValue
- $('avg').value='macro';$('dist').value='unknown';update()
+function toolsUpdate(){
+ const n=$('batch').valueAsNumber,ms=$('time').valueAsNumber
+ $('speed').textContent=Number.isInteger(n)&&n>0&&ms>0?(ms/n).toFixed(4)+' ms/sample on average · '+(1000*n/ms).toFixed(2)+' samples/s':$('batch').value||$('time').value?'Enter a positive whole count and a positive time.':''
+ const text=$('runs').value.trim()
+ $('spread').textContent=''
+ if(!text)return
+ try{
+  const {mean,sd}=runStats(text),train=$('train').valueAsNumber
+  requireThat(!$('train').value||train>=0&&train<=100,'Training accuracy must be from 0 to 100%.')
+  $('spread').textContent='Mean '+mean.toFixed(3)+'% · Sample SD '+sd.toFixed(3)+' percentage points'+(Number.isFinite(train)?' · Training minus test '+(train-mean).toFixed(3)+' points':'')
+ }catch(e){$('spread').textContent=e.message}
 }
+for(const id of ['batch','time','train','runs'])$(id).oninput=toolsUpdate
+for(const id of ['acc','size','classes','which'])$(id).oninput=update
+for(const id of ['dist','avg'])$(id).onchange=update
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+ view=b.dataset.view
+ if(view==='detail'&&!($('which').valueAsNumber>=1&&$('which').valueAsNumber<=$('classes').valueAsNumber))$('which').value=1
+ update()
+})
+$('reset').onclick=()=>{reset();view='core';update();toolsUpdate()}
+window.addEventListener('hashchange',route)
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(copyText);$('feedback').textContent=' Table copied.'}
  catch{$('feedback').textContent=' Clipboard unavailable. Select the table to copy it manually.'}
@@ -396,8 +639,7 @@ function landscape(){
   ctx.fillStyle='#e5fffe';ctx.beginPath();ctx.arc(px,py,2.3,0,Math.PI*2);ctx.fill()
  }
 }
-update()
-landscape()
+route()
 window.addEventListener('resize',landscape)
 </script>
 </body>
