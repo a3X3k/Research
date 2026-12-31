@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,estimateCounts,metrics,combinedReport}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport})')
+const {readAccuracy,estimateCounts,metrics,combinedReport,parseHistory}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,parseHistory})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -83,4 +83,17 @@ test('Each calculator uses only the main form and a single table',()=>{
  assert.equal(page.match(/<table\b/g).length,1)
  assert.doesNotMatch(page,/<details\b|<footer\b|id="(?:batch|time|train|runs|extras|guide|which|detailLabel|binaryOption)"/)
  for(const id of page.matchAll(/\$\('([\w-]+)'\)/g))assert.ok(page.includes('id="'+id[1]+'"'),id[1])
+})
+test('Epoch values support either scale, paired series and a final test point',()=>{
+ const a=parseHistory(['70%, 80%, 90%','65\n75\n84','81','','',''],100)
+ assert.equal(a.n,3)
+ assert.equal(a.series[2].length,1)
+ const b=parseHistory(['.7 .8 .9','','.68 .74 .81','.6, .4, .2','','.27'],1)
+ near(b.series[0],[70,80,90])
+ near(b.series[2],[68,74,81])
+ near(b.series[3],[.6,.4,.2])
+ assert.equal(parseHistory(['','','','1,0.9,0.67','',''],100).n,3)
+})
+test('A single final score cannot reconstruct training history',()=>{
+ for(const v of [['90','','','','',''],['1,2,3','1,2','','','',''],['88,105','','','','',''],['90,,92','','','','','']])assert.throws(()=>parseHistory(v,100))
 })
