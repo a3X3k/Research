@@ -157,6 +157,45 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
  #views{gap:8px;flex-wrap:wrap}#views button{padding:8px 10px;font-size:12px}
 }
 @media(max-width:490px){#views>div{width:100%}#views button{flex:1;padding-inline:3px}#views{margin-bottom:14px}.plot .row{padding:12px}.plot button{padding:6px 10px}#entry strong{font-size:20px}}
+#rocLink{display:flex;align-items:center;gap:18px;margin-bottom:20px;padding:17px 23px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(105deg,var(--panel),color-mix(in srgb,var(--tone) 8%,var(--panel)));box-shadow:var(--shadow)}
+#rocLink:hover{border-color:var(--tone);transform:translateY(-2px)}
+#rocLink strong{font-size:19px;letter-spacing:-.6px;display:block}
+#rocLink span{font-size:14px;color:var(--muted)}
+#rocLink .icon{margin-left:auto;color:var(--tone);width:24px;height:24px}
+#roc{padding-bottom:46px}
+#roc>a{font-size:14px;font-weight:600;color:var(--muted);display:inline-flex;gap:9px;align-items:center;margin-bottom:18px}
+#rocGrid{display:grid;grid-template-columns:minmax(320px,.95fr) minmax(0,1.66fr);gap:20px;align-items:start}
+#models{padding:22px}
+#models h2{font-size:20px;letter-spacing:-.6px}
+#models label,#namesHead{font-size:13px;font-weight:580}
+#models select,#models input{min-width:0;width:100%;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:15px;font-weight:480}
+#models select{width:auto}
+#models p{font-size:13px;line-height:1.55;color:var(--muted);margin-top:13px}
+#namesHead,.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,30%) 29px;align-items:center;gap:7px}
+#namesHead{margin:18px 0 7px;color:var(--muted)}
+.model{margin-bottom:10px}
+.model input:first-child{border-left:4px solid var(--series)}
+.model:first-child input:first-child{font-weight:650}
+.model button{padding:4px;border:none;background:transparent;font-size:19px;color:var(--muted)}
+.model button:hover{color:var(--rose)}
+#addModel{width:100%;background:var(--soft);padding:11px;color:var(--tone)}
+#rocPlot{position:sticky;top:12px}
+#rocPlot>div:last-child{padding:12px}
+#rocPlot svg{width:100%;max-width:800px}
+#rocPlot button:disabled{opacity:.45;cursor:default}
+#rocFeedback:empty{display:none}
+#models #rocFeedback{color:var(--tone)}
+#rocHint{padding-top:13px;border-top:1px solid var(--line)}
+@media(max-width:830px){
+ #rocGrid{grid-template-columns:1fr}
+ #rocPlot{position:static}
+ #rocLink{padding:14px;gap:12px}
+ #rocLink span{font-size:12px}
+ #rocLink strong{font-size:17px}
+ #rocLink>svg:first-child{width:48px}
+ #models{padding:16px}
+ #rocPlot>div:last-child{padding:3px}
+}
 </style>
 </head>
 <body>
@@ -177,11 +216,15 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
 <div class="wrap hero">
 <div class="eyebrow">Classification calculator</div>
 <h1 id="heading" tabindex="-1">Which results do you want?</h1>
-<p id="subtitle">Choose how your model assigns labels.</p>
+<p id="subtitle">Compare models or choose a classification task.</p>
 </div>
 </header>
 <main class="wrap">
 <div id="landing">
+<a href="#roc" id="rocLink" aria-label="ROC comparison">
+<svg width="82" height="50" viewBox="0 0 82 50" fill="none" stroke-width="2" aria-hidden="true"><path d="M5 3v42h72" stroke="var(--muted)" stroke-width="1"/><path d="M5 45 77 4" stroke="#ee6576" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M5 45Q9 4 77 4" stroke="var(--tone)"/><path d="M5 45Q5 4 32 4H77" stroke="var(--aqua)"/><path d="M5 45Q22 10 77 4" stroke="var(--rose)"/></svg>
+<div><strong>ROC comparison</strong><span>Compare your model with others using accuracy or AUC.</span></div>
+<svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
 <div id="home">
 <a class="choice binaryTile" href="#binary" aria-label="Binary results">
 <div class="art" aria-hidden="true"><canvas data-kind="binary"></canvas></div>
@@ -239,6 +282,25 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
 <div id="plots">
 <section class="plot"><div class="row"><h2>Accuracy</h2><div class="inline"><button data-chart="accuracy" data-type="png" aria-label="Save accuracy PNG">PNG</button><button data-chart="accuracy" data-type="svg" aria-label="Save accuracy SVG">SVG</button></div></div><div id="accuracySVG"></div></section>
 <section class="plot"><div class="row"><h2>Loss</h2><div class="inline"><button data-chart="loss" data-type="png" aria-label="Save loss PNG">PNG</button><button data-chart="loss" data-type="svg" aria-label="Save loss SVG">SVG</button></div></div><div id="lossSVG"></div></section>
+</div>
+</div>
+<div id="roc" hidden>
+<a href="#home"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>All categories</a>
+<div id="rocGrid">
+<section id="models">
+<div class="row"><h2>Models</h2><label>Score <select id="scoreKind" aria-label="Score type"><option value="accuracy">Accuracy</option><option value="auc">AUC</option></select></label></div>
+<p>Enter your model first. Use decimals or percentages, such as 0.973 or 97.3%.</p>
+<div id="namesHead" aria-hidden="true"><span>Model name</span><span id="scoreLabel">Accuracy</span></div>
+<div id="modelRows"></div>
+<button id="addModel">＋ Add comparison</button>
+<div class="row" style="margin-top:10px"><button id="reference">Try reference scores</button><button id="clearModels" hidden>Clear models</button></div>
+<p id="rocFeedback" role="status"></p>
+<p id="rocHint"></p>
+</section>
+<section class="plot" id="rocPlot">
+<div class="row"><h2>ROC curve</h2><div class="inline"><button data-chart="roc" data-type="png" aria-label="Save ROC PNG" disabled>PNG</button><button data-chart="roc" data-type="svg" aria-label="Save ROC SVG" disabled>SVG</button></div></div>
+<div id="rocSVG"></div>
+</section>
 </div>
 </div>
 </main>
@@ -416,6 +478,80 @@ function illustrate(target,n){
 function tableText(rows){
  return [['Metric','Scope','Result'],...rows].map(row=>row.join('\t')).join('\n')
 }
+// Equal-variance binormal ROC. With a midpoint decision threshold,
+// sensitivity and specificity are both Phi(d / 2).
+function normalCDF(z){
+ if(z===0)return .5
+ const t=1/(1+.2316419*Math.abs(z))
+ const tail=.3989422804014327*Math.exp(-z*z/2)*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))))
+ return z<0?tail:1-tail
+}
+function quantile(p){
+ if(p===.5)return 0
+ let a=-10,b=10
+ for(let j=0;j<50;j++){
+  const z=(a+b)/2
+  if(normalCDF(z)<p)a=z
+  else b=z
+ }
+ return (a+b)/2
+}
+function rocShape(score,mode){
+ requireThat(Number.isFinite(score)&&score>=0&&score<=1,'Use a score between 0 and 1.')
+ if(score===1||score===0)return {auc:score,points:[[0,0],[1-score,score],[1,1]]}
+ const shift=quantile(score)*(mode==='auc'?Math.SQRT2:2)
+ const auc=mode==='auc'?score:normalCDF(shift/Math.SQRT2)
+ const points=[[0,0]]
+ for(let j=-240;j<=240;j++){
+  const z=j/24-shift/2
+  points.push([normalCDF(z),normalCDF(z+shift)])
+ }
+ points.push([1,1])
+ return {auc,points}
+}
+function rocColor(i){
+ const colors=['#d62728','#e377c2','#1f77b4','#9467bd','#7f7f7f','#ff7f0e','#2ca02c','#8c564b','#17a5b8','#ad9a09']
+ return colors[i]||'hsl('+Math.round(i*137.508%360)+',61%,41%)'
+}
+function svgEscape(text){
+ return text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
+}
+function rocSVG(models,mode){
+ const estimated=mode==='accuracy'
+ const legend=models.map(m=>m.name+' ('+(estimated?'Est. AUC':'AUC')+' = '+m.auc.toFixed(3)+')')
+ const wide=legend.some(s=>Array.from(s).length>36)
+ const outside=wide||models.length>9||models.some(m=>m.auc<.5)
+ const left=68,top=18,right=765,bottom=632,W=785
+ const lineH=24,boxH=lineH*models.length+10
+ const boxW=outside?right-left:Math.max(246,Math.max(0,...legend.map(s=>Array.from(s).length))*8.7+54)
+ const lx=outside?left:right-boxW-9,ly=outside?693:bottom-boxH-10
+ const H=outside?ly+boxH+12:688
+ const x=u=>left+(right-left)*u,y=v=>bottom-(bottom-top)*v
+ const label=(a,b,text,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'">'+text+'</text>'
+ let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ROC curve comparison" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" fill="#101010"><rect width="100%" height="100%" fill="white"/>'
+ for(let i=0;i<=5;i++){
+  const p=i/5
+  s+='<path d="M'+x(p)+' '+bottom+'v5M'+left+' '+y(p)+'h-5" stroke="black"/>'
+  s+=label(x(p),bottom+21,p.toFixed(1))+label(left-10,y(p)+5,p.toFixed(1),'end')
+ }
+ s+=label((left+right)/2,bottom+43,'False Positive Rate')+'<text transform="translate(19 325) rotate(-90)" text-anchor="middle">True Positive Rate</text>'
+ s+='<path d="M68 632L765 18" stroke="#ee1717" stroke-dasharray="9 5" stroke-width="2" fill="none"/>'
+ if(!models.length)s+='<rect x="238" y="294" width="357" height="62" rx="8" fill="white" stroke="#ddd"/>'+label(416,330,'Add your model name and score to begin.')
+ for(let i=models.length-1;i>=0;i--){
+  const m=models[i]
+  const points=m.points.map(([u,v])=>x(u).toFixed(2)+','+y(v).toFixed(2)).join(' ')
+  s+='<polyline points="'+points+'" fill="none" stroke="'+m.color+'" stroke-width="'+(i?2:2.5)+'" stroke-linejoin="round"><title>'+svgEscape(legend[i])+'</title></polyline>'
+ }
+ if(models.length){
+  s+='<rect x="'+lx+'" y="'+ly+'" width="'+boxW+'" height="'+boxH+'" fill="white" fill-opacity=".96" stroke="#ccc" rx="4"/>'
+  legend.forEach((v,i)=>{
+   const cy=ly+17+i*lineH
+   const fit=Array.from(v).length*8.6>boxW-55?' textLength="'+(boxW-55)+'" lengthAdjust="spacingAndGlyphs"':''
+   s+='<path d="M'+(lx+8)+' '+cy+'h29" stroke="'+models[i].color+'" stroke-width="2.4"/><text x="'+(lx+45)+'" y="'+(cy+5)+'" font-size="14"'+fit+'>'+svgEscape(v)+'</text>'
+  })
+ }
+ return s+'</svg>'
+}
 const $=id=>document.getElementById(id)
 const fmt=n=>n.toLocaleString('en-US')
 const percent=x=>x>0&&x<.0000005?'<0.0001%':x<1&&x>.9999995?'>99.9999%':(x*100).toFixed(4)+'%'
@@ -434,19 +570,21 @@ function route(){
  const [key,mode]=location.hash.slice(1).split('/')
  const curves=mode==='curves'
  category=Object.hasOwn(categories,key)?key:''
- $('landing').hidden=!!category
+ const roc=key==='roc'
+ $('roc').hidden=!roc
+ $('landing').hidden=!!category||roc
  $('inside').hidden=!category||curves
  $('curves').hidden=!category||!curves
  $('views').hidden=!category
  $('summaryView').setAttribute('aria-pressed',String(!curves))
  $('curveView').setAttribute('aria-pressed',String(curves))
  const info=categories[category]
- document.body.dataset.page=category
- $('heading').textContent=info?info+' ':'Which results '
+ document.body.dataset.page=roc?'roc':category
+ $('heading').textContent=roc?'ROC ':info?info+' ':'Which results '
  const accent=document.createElement('em')
- accent.textContent=info?(curves?'curves':'performance'):'do you want?'
+ accent.textContent=roc?'comparison':info?(curves?'curves':'performance'):'do you want?'
  $('heading').append(accent)
- document.title=info?info+(curves?' curves':' performance')+' · Metric Atlas':'Metric Atlas · Classification calculator'
+ document.title=roc?'ROC comparison · Metric Atlas':info?info+(curves?' curves':' performance')+' · Metric Atlas':'Metric Atlas · Classification calculator'
  if(info){
   task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
   $('classes').min=task==='single'?3:2
@@ -583,6 +721,7 @@ function paint(canvas,kind,strip=false){
  }
 }
 function draw(){
+ if(!$('roc').hidden){refreshModels();return}
  if(category&&!$('curves').hidden){chartUpdate();return}
  if(category)paint($('motif'),category,true)
  else document.querySelectorAll('.art canvas').forEach(c=>paint(c,c.dataset.kind))
@@ -657,21 +796,85 @@ function saveChart(blob,filename){
 }
 document.querySelectorAll('[data-chart]').forEach(button=>button.onclick=async()=>{
  const {chart,type}=button.dataset
- const name=(chart==='accuracy'?'Accuracy':'Loss')+'.'+type
- const blob=new Blob([chartSVG(chart,historyData[chart])],{type:'image/svg+xml;charset=utf-8'})
+ const name=(chart==='roc'?'ROC':chart==='accuracy'?'Accuracy':'Loss')+'.'+type
+ const blob=new Blob([chart==='roc'?rocImage:chartSVG(chart,historyData[chart])],{type:'image/svg+xml;charset=utf-8'})
  if(type==='svg'){saveChart(blob,name);return}
  const image=new Image(),url=URL.createObjectURL(blob)
  try{
   image.src=url;await image.decode()
   const canvas=document.createElement('canvas')
-  canvas.width=image.naturalWidth*3;canvas.height=image.naturalHeight*3
+  const scale=Math.min(3,16000/image.naturalHeight)
+  canvas.width=Math.round(image.naturalWidth*scale);canvas.height=Math.round(image.naturalHeight*scale)
   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
-  canvas.toBlob(data=>saveChart(data,name),'image/png')
- }catch{$('curveError').textContent='PNG export failed. Try SVG.'}
+  canvas.toBlob(data=>{if(data)saveChart(data,name);else $(chart==='roc'?'rocFeedback':'curveError').textContent='PNG is too large. Save SVG instead.'},'image/png')
+ }catch{$(chart==='roc'?'rocFeedback':'curveError').textContent='PNG export failed. Try SVG.'}
  finally{URL.revokeObjectURL(url)}
 })
 $('summaryView').onclick=()=>location.hash=category
 $('curveView').onclick=()=>location.hash=category+'/curves'
+let rocImage=''
+function addModel(name='',score=''){
+ const row=document.createElement('div')
+ row.className='model'
+ const label=document.createElement('input'),value=document.createElement('input')
+ label.value=name;value.value=score;value.inputMode='decimal'
+ label.autocomplete=value.autocomplete='off'
+ row.append(label,value)
+ if($('modelRows').children.length){
+  const remove=document.createElement('button')
+  remove.textContent='×'
+  remove.onclick=()=>{row.remove();refreshModels()}
+  row.append(remove)
+ }
+ $('modelRows').append(row)
+ return label
+}
+function refreshModels(){
+ const mode=$('scoreKind').value
+ const kind=mode==='auc'?'AUC':'Accuracy'
+ $('scoreLabel').textContent=kind
+ $('rocHint').textContent=mode==='auc'?'The legend uses your AUC values. Curve shapes are illustrative because AUC alone does not specify threshold points.':'Estimated AUC assumes binary scores with equal-variance normal distributions and a midpoint threshold. Accuracy alone cannot determine measured AUC. Choose AUC to enter known values.'
+ const models=[],errors=[]
+ let entered=false
+ Array.from($('modelRows').children).forEach((row,i)=>{
+  const [label,value,remove]=row.children
+  const color=rocColor(i)
+  row.style.setProperty('--series',color)
+  label.placeholder=i?'Comparison '+i:'Your model'
+  label.setAttribute('aria-label',i?'Comparison '+i+' name':'Your model name')
+  value.placeholder=mode==='auc'?'0.973':'96.78%'
+  value.setAttribute('aria-label',(i?'Comparison '+i:'Your model')+' '+kind)
+  if(remove)remove.setAttribute('aria-label','Remove comparison '+i)
+  const name=label.value.trim(),input=value.value.trim()
+  if(!name&&!input)return
+  entered=true
+  if(!name||!input){errors.push('Complete both fields in row '+(i+1)+'.');return}
+  try{
+   const score=readAccuracy(input)
+   models.push({name,color,...rocShape(score,mode)})
+  }catch{errors.push('Check the '+kind+' in row '+(i+1)+'.')}
+ })
+ if(entered&&models.length&&models[0].color!==rocColor(0))errors.unshift('Enter your model in the first row.')
+ if(models.length&&models[0].color!==rocColor(0))models.length=0
+ $('rocFeedback').textContent=errors[0]||''
+ $('reference').hidden=entered
+ $('clearModels').hidden=!entered
+ rocImage=rocSVG(models,mode)
+ $('rocSVG').innerHTML=rocImage
+ for(const b of document.querySelectorAll('[data-chart="roc"]'))b.disabled=!models.length||!!errors.length
+}
+$('modelRows').oninput=refreshModels
+$('addModel').onclick=()=>{const field=addModel();refreshModels();field.focus()}
+$('scoreKind').onchange=refreshModels
+$('clearModels').onclick=()=>{$('modelRows').replaceChildren();addModel();refreshModels()}
+$('reference').onclick=()=>{
+ $('modelRows').replaceChildren()
+ $('scoreKind').value='auc'
+ for(const [name,score] of [['OcuFabric','.973'],['Swin Transformer','.926'],['TransUNet','.923'],['BEiT-Adapter','.922'],['nnU-Net','.906'],['UNet++','.893'],['DeepLabV3+','.866'],['UTNet','.572']])addModel(name,score)
+ refreshModels()
+}
+addModel()
+
 route()
 window.addEventListener('resize',draw)
 </script>
