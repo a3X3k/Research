@@ -1,11 +1,13 @@
-# Best possible scores by accuracy
+# Classification scores from accuracy
 
 [Open the calculator](https://sabhishek.in/Research/)
 
 Enter 0.925, 92.5 or 92.5% for 92.5% accuracy. Bare values from 0 through 1 are fractions. Use 1% for one percent.
 
-The single row reports independent upper bounds for binary classification. These are not measured scores or a single jointly achievable result. Accuracy is taken as exact, with unrestricted class balance and no fixed sample size.
+The single row illustrates one hypothetical binary classifier. Accuracy alone cannot identify a real model’s precision, recall, F1 or specificity. Do not report these examples as experimental measurements.
 
-With C correct predictions and E errors, F1 = 2TP / (2TP + E). Setting TP = C gives the highest F1, equal to 2a / (1 + a) for accuracy fraction a. For positive accuracy, precision can reach 1 by avoiding false positives, recall can reach 1 by avoiding false negatives, and specificity can reach 1 by avoiding false positives with at least one true negative. At zero accuracy, all four defined scores are zero. Undefined values are excluded.
+The example assumes 40% positive cases and 60% negative cases with equal error rates in both groups. This split is a modeling choice, with no claim that it represents any particular dataset. For accuracy a, the proportions are TP = 0.4a, TN = 0.6a, FN = 0.4(1 − a) and FP = 0.6(1 − a).
+
+For example, at 90% accuracy, 100 cases could have 36 true positives, 54 true negatives, 4 missed positives and 6 false alarms. This yields 85.71% precision, 90% recall, 87.80% F1 and 90% specificity.
 
 Run tests with `node --test test.mjs`. GitHub Pages serves the gh-pages branch.
