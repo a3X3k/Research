@@ -70,15 +70,6 @@ h2{font-size:21px;letter-spacing:-.65px;font-weight:650}
 .badge:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
 #caption{font-size:13px;color:var(--muted);margin-top:4px}
 #copy{border:1px solid var(--edge);padding:9px 14px}
-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
-th,td{padding:0;border-right:1px solid var(--edge)}
-th:last-child,td:last-child{border-right:none}
-th{font-size:13px;font-weight:550;color:var(--muted);padding-top:19px;border-top:1px solid var(--edge)}
-td{font-size:clamp(18px,1.8vw,25px);letter-spacing:-.045em;font-weight:630;padding:5px 0 21px}
-td,th{background:var(--sub)}
-td:first-child,th:first-child{color:var(--accent);background:var(--tint)}
-td small{font-size:.65em;margin-left:2px}
-td:before{display:none}
 .note{padding:17px 28px;color:var(--muted);font-size:13px;align-items:flex-start;gap:10px;border-top:1px solid var(--edge)}
 .note svg{color:var(--accent);margin-top:1px}
 .note strong{color:var(--ink);font-weight:600}
@@ -95,14 +86,6 @@ footer a:hover{text-decoration:underline}
 .grid label{grid-column:span 2}.grid label:nth-last-child(-n+2){grid-column:span 3}
 .grid.binary{grid-template-columns:1fr 1fr}.grid.binary label:nth-child(n){grid-column:span 1}
 .hero p{max-width:48vw}
-}
-@media(max-width:850px){
-table,tbody,tr{display:block}
-thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
-tbody tr{display:grid;grid-template-columns:repeat(12,1fr)}
-td{grid-column:span 3;border-top:1px solid var(--edge);padding:15px 0;font-size:21px}
-td:nth-child(n+5){grid-column:span 4}td:nth-child(4){border-right:none}
-td:before{content:attr(data-label);display:block;font-size:12px;font-weight:540;letter-spacing:0;color:var(--muted);margin-bottom:3px}
 }
 @media(max-width:690px){
 .wrap{width:93%}
@@ -131,13 +114,10 @@ h2{font-size:18px}.badge{font-size:10px;padding:3px 7px}
 .result-head .inline{gap:7px}
 #caption{font-size:12px}
 #copy{padding:8px}.copy-label{display:none}
-td{font-size:clamp(15px,3.9vw,20px);padding:12px 0}
-td:before{font-size:11px}
 .guide{grid-template-columns:1fr}
 }
 @media(max-width:440px){.tabs svg{display:none}.hero p{max-width:87%}nav a span{display:none}.brand{font-size:19px}
 #copy{position:absolute;top:13px;right:12px}.result-head{position:relative}.result-head h2{font-size:17px}
-tbody tr{grid-template-columns:repeat(6,1fr)}td:nth-child(n){grid-column:span 2;font-size:17px}td:first-child{grid-column:span 6;display:flex;align-items:center;justify-content:center;gap:4px;border-right:none}td:first-child:before{margin:0 8px 0 0;font-size:13px;color:inherit}td:first-child small{margin:0}td:nth-child(4){border-right:none}
 }
 #home{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .choice{padding:26px;display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:20px;background:var(--panel);box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;--hue:var(--accent);--wash:var(--tint)}
@@ -158,11 +138,7 @@ tbody tr{grid-template-columns:repeat(6,1fr)}td:nth-child(n){grid-column:span 2;
 .choice:nth-child(3) .art i{border-radius:8px 18px 18px 8px}
 #return{font-size:14px;color:var(--accent);font-weight:650;display:inline-flex;align-items:center;gap:8px;padding:6px 0}
 #return svg{transform:rotate(180deg)}
-#buttons{display:flex;gap:4px;flex-wrap:wrap;background:var(--sub);border-radius:12px;padding:4px}
-#buttons button[aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:var(--shadow)}
-#buttons button{flex:1;white-space:nowrap}
 #inside .switcher{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#buttons button:hover{color:var(--accent)}
 #controls{padding-top:18px}
 #extras{margin:16px 0;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:10px 22px}
 #extras summary{width:100%;justify-content:space-between}
@@ -177,13 +153,9 @@ tbody tr{grid-template-columns:repeat(6,1fr)}td:nth-child(n){grid-column:span 2;
 #homeNote{margin:25px auto;text-align:center;font-size:13px}
 #detailLabel{margin-top:10px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 #detailLabel select{max-width:180px;border:1px solid var(--edge);background:var(--input);padding:7px;border-radius:7px}
-#result td{font-size:clamp(16px,1.65vw,23px)}
-#result th{white-space:normal;padding-inline:4px}
 h1{font-size:clamp(34px,3.8vw,54px)}
 @media(max-width:980px){
 #home{gap:12px}.choice{padding:18px}.art{gap:8px;height:86px}.art i{width:32px;height:32px}
-#inside .switcher{align-items:start}#buttons{width:100%;order:3}
-#result td{font-size:18px}
 }
 @media(max-width:690px){
 #home,.tools{grid-template-columns:1fr}
@@ -194,14 +166,10 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 .art i{width:24px;height:24px;font-size:11px}
 .art i.on{box-shadow:0 0 0 2px var(--panel)}
 .open{grid-column:1/-1;margin-top:8px;font-size:13px}
-#buttons button{font-size:12px;padding:9px 6px}
 #reset{position:static;color:var(--muted);padding:6px}
 .hero{padding-bottom:58px}.hero p{max-width:88%}
-#result td{font-size:16px}
-#result td:before{white-space:normal}
 #controls{padding-top:13px}
 #extras{padding:8px 14px}
-#buttons{width:100%;flex-wrap:wrap}
 }
 @media(max-width:440px){#result .result-head h2{font-size:16px}#result .result-head .inline{gap:5px}#detailLabel{width:100%}.choice{column-gap:6px}.art{gap:5px}}
 @media(prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}}
@@ -209,8 +177,31 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 #which{width:90px;background:var(--input);border:1px solid var(--edge);padding:7px;border-radius:8px}
 #heading:focus{outline:none}
 @media(min-width:691px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.three label:nth-child(n){grid-column:span 1}}
-@media(max-width:850px){.six td:nth-child(n){grid-column:span 4}}
-@media(max-width:440px){.six td:nth-child(n){grid-column:span 3;display:table-cell}.six td:first-child:before{margin:0 0 4px;display:block;font-size:11px}}
+#scores{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;font-size:14px}
+#scores :is(th,td){padding:10px 28px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+#scores th{font-weight:560}
+#scores th:first-child{width:42%}
+#scores th:nth-child(2){width:27%}
+#scores :is(th,td):last-child{text-align:right}
+#scores thead{color:var(--muted);background:var(--sub);font-size:13px}
+#scores td:last-child{font-weight:650;font-size:16px;letter-spacing:-.02em}
+#scores td span{font-size:12px;color:var(--muted);background:var(--sub);border-radius:6px;display:inline-block;padding:3px 9px;font-weight:520}
+#scores td .individual{color:var(--accent);background:var(--tint)}
+#scores td .measured{color:var(--good);background:var(--mint)}
+#scores tbody tr:first-child{color:var(--accent);background:var(--tint)}
+#scores tbody tr:hover{background:var(--sub)}
+#extras{margin:14px 0 0}
+#extras output:empty{display:none}
+#detailLabel{margin-top:0}
+#result .note{border-top:none;padding-top:0}
+@media(max-width:690px){
+ #scores :is(th,td){padding:10px 9px;font-size:13px}
+ #scores th:first-child{width:37%}
+ #scores th:nth-child(2){width:29%}
+ #scores td:last-child{font-size:14px}
+ #scores td span{font-size:11px;padding:3px 4px}
+ #result .result-head{gap:9px}
+}
 </style>
 </head>
 <body>
@@ -262,11 +253,6 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <section id="controls" aria-label="Simulation settings">
 <div class="switcher">
 <a id="return" href="#home"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>All categories</a>
-<div id="buttons" role="group" aria-label="Results to show">
-<button data-view="core" aria-pressed="true">Core scores</button>
-<button data-view="advanced" aria-pressed="false">Advanced</button>
-<button data-view="detail" id="detail" aria-pressed="false">By class</button>
-</div>
 <button id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
 </div>
 <div class="grid" id="inputs">
@@ -280,19 +266,9 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <label id="detailLabel" hidden><span id="indexLabel">Class number</span><input type="number" id="which" min="1" value="1"></label>
 <p id="message" role="alert"></p>
 </section>
-<section id="result" aria-labelledby="title" aria-live="polite">
-<div class="result-head row">
-<div><div class="inline"><h2 id="title">Estimated scores</h2><span class="badge inline">Simulated</span></div>
-<p id="caption"></p></div>
-
-<button id="copy" aria-label="Copy simulated scores" title="Copy simulated scores"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5v-.5A2.5 2.5 0 0 0 12.5 2h-8A2.5 2.5 0 0 0 2 4.5v8A2.5 2.5 0 0 0 4.5 15H5"/></svg><span class="copy-label">Copy table</span></button>
-</div>
-<table id="scores" aria-labelledby="title"><thead id="headers"></thead><tbody id="output"></tbody></table>
-<div class="note inline"><svg class="icon"><use href="#help"/></svg><p><strong>Simulated example.</strong> Accuracy alone cannot determine your model’s actual scores. <span id="notice"></span><span id="feedback" role="status"></span></p></div>
-</section>
 <details id="extras">
-<summary>Model efficiency &amp; repeated runs</summary>
-<p>These calculations use your measurements separately from the simulation above.</p>
+<summary>Optional inputs for efficiency and repeated runs</summary>
+<p>Your measurements add rows to the same table. The unit pp means percentage points.</p>
 <div class="tools">
 <div><h3>Inference speed</h3>
 <p>Time a batch on one device using the same conditions for each model.</p>
@@ -305,6 +281,16 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <label>Mean training accuracy (%) · optional<input id="train" type="number" min="0" max="100" step="any" placeholder="e.g. 98.2"></label>
 <output id="spread" aria-live="polite"></output></div>
 </div></details>
+<section id="result" aria-labelledby="title" aria-live="polite">
+<div class="result-head row">
+<div><div class="inline"><h2 id="title">Estimated scores</h2><span class="badge inline">Simulated</span></div>
+<p id="caption"></p></div>
+
+<button id="copy" aria-label="Copy all results" title="Copy all results"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5v-.5A2.5 2.5 0 0 0 12.5 2h-8A2.5 2.5 0 0 0 2 4.5v8A2.5 2.5 0 0 0 4.5 15H5"/></svg><span class="copy-label">Copy table</span></button>
+</div>
+<div class="note inline"><svg class="icon"><use href="#help"/></svg><p><strong>Simulated example.</strong> Accuracy alone cannot determine your model’s actual scores. <span id="notice"></span><span id="feedback" role="status"></span></p></div>
+<table id="scores" aria-labelledby="title"><thead><tr><th scope="col">Metric</th><th scope="col">Scope</th><th scope="col">Result</th></tr></thead><tbody id="output"></tbody></table>
+</section>
 <details id="guide">
 <summary><svg class="icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>How the simulation works<svg class="icon down"><use href="#chev"/></svg></summary>
 <div class="guide">
@@ -463,15 +449,32 @@ function runStats(text){
  const sd=Math.sqrt(values.reduce((a,x)=>a+(x-mean)**2,0)/(v.length-1))
  return {mean,sd}
 }
+function combinedReport(task,d,avg,index){
+ const method={macro:'Macro',weighted:'Weighted',micro:'Micro',binary:'Positive class'}[avg]
+ const individual=task==='binary'?'Positive class':(task==='multi'?'Label ':'Class ')+(index+1)
+ const rows=[]
+ for(const part of ['core','advanced','detail']){
+  for(const [metric,value,type] of report(task,part,d,avg,index)){
+   let scope=method
+   if(part==='detail'||(part==='advanced'&&task==='binary'))scope=individual
+   else if(metric==='Balanced acc.')scope='Macro recall'
+   else if(['Accuracy','Exact match','MCC','Cohen’s κ'].includes(metric))scope='Overall'
+   else if(['Pooled MCC','Pooled κ','Hamming loss','Label accuracy'].includes(metric))scope='All labels'
+   const name=({'Balanced acc.':'Balanced accuracy','Actual':'Actual count','Predicted':'Predicted count'})[metric]||metric
+   rows.push([name,scope,value,type])
+  }
+ }
+ return rows
+}
 const $=id=>document.getElementById(id)
 const fmt=n=>n.toLocaleString('en-US')
 const percent=x=>x>0&&x<.0000005?'<0.0001%':x<1&&x>.9999995?'>99.9999%':(x*100).toFixed(4)+'%'
 const categories={
- binary:['Binary','One of two classes per sample. The second class is treated as positive.','Counts & F-scores'],
- multiclass:['Multiclass','One class per sample. Compare averages or inspect a single class.','By class'],
- multilabel:['Multilabel','Each sample can have several labels. Enter the percentage of complete sets that match.','By label']
+ binary:['Binary','One of two classes per sample. The second class is treated as positive.'],
+ multiclass:['Multiclass','One class per sample. Compare averages or inspect a single class.'],
+ multilabel:['Multilabel','Each sample can have several labels. Enter the percentage of complete sets that match.']
 }
-let cacheKey='',data,copyText='',category='',task='',view='core'
+let cacheKey='',data,copyText='',category='',task=''
 const states=new Map()
 const controlIds=['acc','classes','size','dist','avg','batch','time','train','runs']
 function reset(){
@@ -481,7 +484,7 @@ function reset(){
 }
 function route(){
  if(category){
-  states.set(category,{values:controlIds.map(id=>$(id).value),view,index:$('which').value})
+  states.set(category,{values:controlIds.map(id=>$(id).value),index:$('which').value})
  }
  const key=location.hash.slice(1)
  category=Object.hasOwn(categories,key)?key:''
@@ -493,7 +496,6 @@ function route(){
  document.title=info?info[0]+' results · Metric Atlas':'Metric Atlas · Classification simulator'
  if(info){
   task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
-  $('detail').textContent=info[2]
   $('binaryOption').hidden=task!=='binary'
   $('classes').min=task==='single'?3:2
   $('multiGuide').hidden=task!=='multi';$('singleGuide').hidden=task==='multi';$('guide').open=false;$('extras').open=false
@@ -503,28 +505,24 @@ function route(){
   reset()
   const saved=states.get(category)
   if(saved)controlIds.forEach((id,i)=>$(id).value=saved.values[i])
-  view=saved?.view||'core'
   $('which').value=saved?.index||'1'
-  update();toolsUpdate()
+  update()
  }
  window.scrollTo(0,0)
  landscape()
  $('heading').focus({preventScroll:true})
 }
 function update(){
- const binary=task==='binary',multi=task==='multi',detail=view==='detail'
- const showAvg=!detail&&!(binary&&view==='advanced')
- $('avgLabel').hidden=!showAvg
+ const binary=task==='binary',multi=task==='multi'
+ $('inputs').className=binary?'grid binary':'grid'
  $('classesLabel').hidden=binary
- $('inputs').className='grid'+(binary&&!showAvg?' three':binary||!showAvg?' binary':'')
  $('countLabel').textContent=multi?'Number of labels':'Number of classes'
  $('accLabel').textContent=multi?'Exact-match accuracy':'Accuracy'
  $('distLabel').textContent=multi?'Label distribution':'Class distribution'
  $('assumption').textContent=$('dist').value==='unknown'?'Unknown uses a balanced distribution.':''
  $('feedback').textContent=''
- $('detailLabel').hidden=!detail||binary
+ $('detailLabel').hidden=binary
  $('indexLabel').textContent=multi?'Label number':'Class number'
- document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))
  try{
   const a=readAccuracy($('acc').value),n=$('size').valueAsNumber,k=binary?2:$('classes').valueAsNumber
   requireThat(task!=='single'||k>=3,'Multiclass requires at least three classes. For two, choose Binary.')
@@ -532,63 +530,61 @@ function update(){
   const key=[task,a,k,n,skew].join('/')
   if(cacheKey!==key){data=simulate(task,a,k,n,skew);cacheKey=key}
   $('which').max=k
-  const idx=detail&&!binary?$('which').valueAsNumber-1:0
+  const idx=!binary?$('which').valueAsNumber-1:0
   requireThat(Number.isInteger(idx)&&idx>=0&&idx<k,'Choose a number between 1 and '+fmt(k)+'.')
-  const reportRows=report(task,view,data,avg,idx)
-  const fields=reportRows.map(r=>r[0])
-  const values=reportRows.map(([,v,type])=>!Number.isFinite(v)?'—':type==='%'?percent(v):type==='count'?String(v):v.toFixed(6))
-  const head=document.createElement('tr'),row=document.createElement('tr')
-  values.forEach((value,i)=>{
-   const th=document.createElement('th');th.textContent=fields[i];head.append(th)
-   const cell=document.createElement('td')
-   cell.dataset.label=fields[i]
-   if(value.endsWith('%')){
-    cell.textContent=value.slice(0,-1)
-    const symbol=document.createElement('small');symbol.textContent='%';cell.append(symbol)
-   }else cell.textContent=value
-   row.append(cell)
-  })
-  $('headers').replaceChildren(head)
-  $('output').replaceChildren(row)
-  $('scores').classList.toggle('six',values.length===6)
-  $('title').textContent=detail?(binary?'Binary outcomes':(multi?'Label ':'Class ')+(idx+1)):view==='advanced'?'Advanced scores':'Core scores'
-  const method=showAvg?$('avg').selectedOptions[0].text:binary?'Positive class':'One vs. rest'
+  const rows=combinedReport(task,data,avg,idx)
+  const formatted=rows.map(([name,scope,v,type])=>[name,scope,!Number.isFinite(v)?'—':type==='%'?percent(v):type==='count'?String(v):v.toFixed(6)])
+  const method=$('avg').selectedOptions[0].text
+  $('title').textContent=categories[category][0]+' metrics'
   $('caption').textContent=fmt(data.correct)+' of '+fmt(n)+(multi?' exact matches':' correct')+' · '+fmt(k)+(multi?' labels':' classes')+' · '+method
-  let note=''
-  if(detail)note=binary?'F0.5 gives more weight to precision, F2 to recall.':'Actual and predicted are counts for this '+(multi?'label.':'class.')
-  else if(view==='advanced')note=$('special').textContent
-  else if(multi)note='Each incorrect sample has one wrong label. MCC and κ pool binary label decisions.'
-  else if(avg==='micro')note='Micro precision, recall and F1 equal accuracy for single-label tasks.'
-  else if(avg==='binary')note='The second class is positive.'
-  else if(!skew)note='Similar class sizes can produce nearly identical scores.'
-  else note='This example gives earlier classes more samples.'
-  if(Math.abs(data.correct/n-a)>1e-12)note+=' Accuracy was rounded to a whole number of correct predictions.'
-  $('notice').textContent=note+(values.includes('—')?' A dash means the score is undefined.':'')
-  copyText=['Metric Atlas · Simulated example · '+categories[category][0]+' · '+$('title').textContent+' · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),fields.join('\t'),values.join('\t')].join('\n')
+  const extra=measurements()
+  const tableRows=[...formatted,...extra]
+  const fragment=document.createDocumentFragment()
+  for(const [name,scope,value] of tableRows){
+   const tr=document.createElement('tr')
+   const th=document.createElement('th'),label=document.createElement('td'),score=document.createElement('td')
+   th.scope='row';th.textContent=name
+   const chip=document.createElement('span')
+   chip.textContent=scope
+   if(scope.startsWith('Class ')||scope.startsWith('Label '))chip.className='individual'
+   if(scope==='Manual inputs')chip.className='measured'
+   label.append(chip);score.textContent=value
+   tr.append(th,label,score);fragment.append(tr)
+  }
+  $('output').replaceChildren(fragment)
+  const notes=[]
+  if(multi)notes.push('Each incorrect sample has one wrong label.')
+  if(!multi&&avg==='micro')notes.push('Micro precision, recall and F1 equal accuracy for single-label tasks.')
+  if(Math.abs(data.correct/n-a)>1e-12)notes.push('The correct prediction count is rounded to a whole number.')
+  if(formatted.some(r=>r[2]==='—'))notes.push('A dash means the score is undefined.')
+  if(extra.length)notes.push('Manual rows use only the measurements you entered.')
+  $('notice').textContent=notes.join(' ')
+  copyText=['Metric Atlas · '+categories[category][0]+' · Simulated scores · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),'Metric\tScope\tResult',...tableRows.map(r=>r.join('\t'))].join('\n')
   $('message').textContent='';$('result').hidden=false
  }catch(err){$('message').textContent=err.message;$('result').hidden=true;copyText=''}
 }
-function toolsUpdate(){
+function measurements(){
+ const rows=[]
  const n=$('batch').valueAsNumber,ms=$('time').valueAsNumber
- $('speed').textContent=Number.isInteger(n)&&n>0&&ms>0?(ms/n).toFixed(4)+' ms/sample on average · '+(1000*n/ms).toFixed(2)+' samples/s':$('batch').value||$('time').value?'Enter a positive whole count and a positive time.':''
+ $('speed').textContent='';$('spread').textContent=''
+ if(Number.isInteger(n)&&n>0&&ms>0){
+  rows.push(['Mean processing time','Manual inputs',(ms/n).toFixed(4)+' ms/sample'],['Throughput','Manual inputs',(1000*n/ms).toFixed(2)+' samples/s'])
+ }else if($('batch').value||$('time').value)$('speed').textContent='Enter a positive whole count and a positive time.'
  const text=$('runs').value.trim()
- $('spread').textContent=''
- if(!text)return
- try{
-  const {mean,sd}=runStats(text),train=$('train').valueAsNumber
-  requireThat(!$('train').value||train>=0&&train<=100,'Training accuracy must be from 0 to 100%.')
-  $('spread').textContent='Mean '+mean.toFixed(3)+'% · Sample SD '+sd.toFixed(3)+' percentage points'+(Number.isFinite(train)?' · Training minus test '+(train-mean).toFixed(3)+' points':'')
- }catch(e){$('spread').textContent=e.message}
+ if(text){
+  try{
+   const {mean,sd}=runStats(text),train=$('train').valueAsNumber
+   rows.push(['Mean test accuracy','Manual inputs',mean.toFixed(3)+'%'],['Sample standard deviation','Manual inputs',sd.toFixed(3)+' pp'])
+   requireThat(!$('train').value||train>=0&&train<=100,'Training accuracy must be from 0 to 100%.')
+   if(Number.isFinite(train))rows.push(['Training minus test','Manual inputs',(train-mean).toFixed(3)+' pp'])
+  }catch(e){$('spread').textContent=e.message}
+ }
+ return rows
 }
-for(const id of ['batch','time','train','runs'])$(id).oninput=toolsUpdate
+for(const id of ['batch','time','train','runs'])$(id).oninput=update
 for(const id of ['acc','size','classes','which'])$(id).oninput=update
 for(const id of ['dist','avg'])$(id).onchange=update
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
- view=b.dataset.view
- if(view==='detail'&&!($('which').valueAsNumber>=1&&$('which').valueAsNumber<=$('classes').valueAsNumber))$('which').value=1
- update()
-})
-$('reset').onclick=()=>{reset();view='core';update();toolsUpdate()}
+$('reset').onclick=()=>{reset();update()}
 window.addEventListener('hashchange',route)
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(copyText);$('feedback').textContent=' Table copied.'}
