@@ -22,6 +22,20 @@ details{margin-top:16px}details p{margin:10px 0}#note{min-height:21px;color:#345
 @media(max-width:900px){form{grid-template-columns:1fr 1fr}.grid{display:block}section{padding:16px}main{padding:18px 0}}
 @media(max-width:500px){form{padding:14px;gap:12px}input,select,button{padding:8px}canvas{height:285px}nav{font-size:12px}.primary{grid-column:span 2}#scores b{font-size:16px}}
 @media print{button,nav,input[type=range]{display:none}section{break-inside:avoid}body{background:white}.scroll{overflow:visible}table{font-size:9px}td,th{padding:3px}}
+
+#studio{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:12px;margin-top:14px}
+#studio label>*{width:100%;height:38px;display:block;margin-top:4px}
+input[type=color]{padding:4px}#studio input[type=range]{padding:0}
+#all th{position:sticky;top:0;background:#eff3fb;z-index:1}
+#all td:first-child,#all th:first-child{position:sticky;left:0;background:#f4f7ff}
+#all th:first-child{z-index:2}#all tr.active td{background:#dfeaff}
+#all th button{background:transparent;border:none;padding:0;font-weight:600}
+#all th button:hover{color:#3059de}
+#all{border-collapse:separate;border-spacing:0}
+#allwrap{max-height:480px;margin:12px 0}
+#page{width:92px} #extra{height:320px}
+summary{color:#2448b8;font-size:15px}
+@media print{#custom,#list{display:none}}
 </style>
 <header><nav><b><svg width="29" height="29" viewBox="0 0 30 30" fill="#72e1c8"><rect x="1" y="1" width="12" height="12" rx="3"/><rect x="17" y="17" width="12" height="12" rx="3"/><path fill="#809bff" d="M17 1h12v12H17zM1 17h12v12H1z"/></svg>Metric Lab</b><a href="https://github.com/a3X3k/Research">GitHub ↗</a></nav></header>
 <main>
@@ -36,6 +50,29 @@ details{margin-top:16px}details p{margin:10px 0}#note{min-height:21px;color:#345
 <div id="error" role="alert"></div>
 <article id="results">
 <div class="row"><div id="status" aria-live="polite"></div><div style="margin-top:20px"><button id="reset">Reset</button> <button onclick="print()">Print / PDF</button> <button id="csv">↓ Export all CSV</button></div></div>
+<section id="custom"><details style="margin:0"><summary>Chart settings &nbsp; · &nbsp; Theme, colors, grids, legends and export</summary>
+<div id="studio">
+<label>Theme<select id="theme"><option>Paper</option><option>Midnight</option><option>Forest</option><option>Monochrome</option><option>Sunset</option><option>Colorblind</option></select></label>
+<label>Series<input type="color" id="ink" value="#315bd2"></label>
+<label>Second series<input type="color" id="second" value="#108778"></label>
+<label>Highlight<input type="color" id="accent" value="#ec641e"></label>
+<label>Background<input type="color" id="paper" value="#ffffff"></label>
+<label>Text<input type="color" id="textcolor" value="#354763"></label>
+<label>Grid color<input type="color" id="line" value="#dce4f0"></label>
+<label>Grid<select id="grid"><option>Both</option><option>Horizontal</option><option>Vertical</option><option>None</option></select></label>
+<label>Grid style<select id="dash"><option>Solid</option><option>Dashed</option><option>Dotted</option></select></label>
+<label>Legend<select id="legend"><option>Top</option><option>Bottom</option><option>Left</option><option>Right</option><option>Hidden</option></select></label>
+<label>Font<select id="font"><option>system-ui</option><option>Georgia</option><option>monospace</option><option>Arial</option></select></label>
+<label>Font size<input id="fs" type="range" min="10" max="16" value="11"></label>
+<label>Point size<input type="range" id="radius" min="1" max="9" value="3"></label>
+<label>Point shape<select id="shape"><option>Circle</option><option>Square</option><option>Diamond</option></select></label>
+<label>Point opacity<input type="range" id="alpha" min="5" max="100" value="60"></label>
+<label>Line weight<input type="range" id="weight" min="1" max="6" value="2"></label>
+<label>Histogram bins<select id="nb"><option>10</option><option selected>20</option><option>25</option><option>50</option><option>100</option></select></label>
+<label>Chart height<input type="range" id="height" min="270" max="660" step="10" value="350"></label>
+<label>Title for exports<input type="text" id="title" placeholder="Automatic"></label>
+<label>Image format<select id="format"><option>PNG</option><option>JPEG</option></select></label>
+</div><p style="margin-top:10px">Settings apply to all charts. On narrow screens, side legends move above the plot.</p></details></section>
 <div class="grid">
 <section><div class="row"><h2>Possible outcomes</h2><button id="png">↓ PNG</button></div>
 <div class="row" style="margin-top:12px"><label>X <select id="x"></select></label><label>Y <select id="y"></select></label></div>
@@ -49,9 +86,17 @@ details{margin-top:16px}details p{margin:10px 0}#note{min-height:21px;color:#345
 </div>
 <section><div class="row"><h2>Distribution across matrices</h2><div><select aria-label="Distribution metric" id="metric"></select> <button id="bars">↓ PNG</button></div></div>
 <canvas id="hist" aria-label="Number of matrices per score interval"></canvas><p id="bin"></p><small>Each matrix counts once. Bar heights describe the possible tables, not the probability of a model achieving a score.</small></section>
+<section><div class="row"><h2>Compare metrics</h2><button id="imgExtra">↓ PNG</button></div>
+<div class="row" style="margin-top:12px"><select id="kind" aria-label="Chart type"><option>Score by matrix</option><option>Sorted scores</option><option>Cumulative distribution</option><option>Frequency polygon</option><option>Grouped histogram</option><option>Density heatmap</option><option>Selected vs maximum</option><option>Error breakdown</option></select>
+<select id="one" aria-label="First series"></select><select id="two" aria-label="Second series"></select></div>
+<canvas id="extra" aria-label="Metric comparison"></canvas><p id="explain"></p></section>
+<section id="list"><div class="row"><h2>All matrices</h2><label>Rows per page <select id="limit"><option>10</option><option>25</option><option>50</option><option>100</option></select></label></div>
+<p>Sort by any column. Select a matrix number to view it above. Scroll sideways for all 38 metrics.</p>
+<div class="scroll" id="allwrap"><table id="all"><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<div class="row"><span id="pageinfo"></span><div><button id="back">←</button> <label>Page <input id="page" type="number" min="1"></label> <button id="forward">→</button></div></div></section>
 <section><h2>Metric ranges</h2><p>Select a minimum or maximum to inspect a matrix that achieves it. The bars span the extremes and may include gaps.</p>
 <div class="scroll"><table><thead><tr><th>Metric</th><th>Selected</th><th>Minimum</th><th>Range</th><th>Maximum</th><th>Undefined</th><th>Formula</th></tr></thead><tbody id="ranges"></tbody></table></div>
-<small>Rates span 0–100%. MCC, Cohen’s κ and Youden’s J span −1 to 1. A dash indicates an undefined value.</small>
+<small>Rates span 0–100%. MCC, Cohen’s κ, Youden’s J and markedness span −1 to 1. A dash indicates an undefined value.</small>
 <details><summary>How the results are calculated</summary><p>Accuracy fixes how many predictions were correct. Split those between true positives (TP) and true negatives (TN), then split the errors between false positives (FP) and false negatives (FN). Every allowed integer split appears once. If you know the actual positive count, TP + FN must equal that count.</p>
 <p>Rounding uses nearest with ties up. All compatible correct counts are included. Use pooled predictions from one dataset. A mean across folds may have no matching matrix. AUC and calibration require more information than a single accuracy.</p>
 <p>P is the actual positive count and Q is the predicted positive count. Zero denominators are undefined. The scatter plot excludes pairs with either value missing. The histogram uses left-inclusive intervals and includes the final upper endpoint. CSV rates are fractions with empty fields for undefined values. Calculations run locally.</p></details></section>
@@ -59,11 +104,12 @@ details{margin-top:16px}details p{margin:10px 0}#note{min-height:21px;color:#345
 <script>
 'use strict'
 const $=id=>document.getElementById(id), fmt=v=>v.toLocaleString('en-US')
-const names=['Precision','Recall','F1 score','Specificity','Accuracy','Balanced accuracy','NPV','False positive rate','False negative rate','False discovery rate','False omission rate','F0.5','F2','Jaccard','Prevalence','Predicted positive rate','Error rate','MCC','Cohen’s κ','Youden’s J']
-const formulas=['TP / (TP + FP)','TP / (TP + FN)','2TP / (2TP + FP + FN)','TN / (TN + FP)','(TP + TN) / N','(Recall + Specificity) / 2','TN / (TN + FN)','FP / (FP + TN)','FN / (FN + TP)','FP / (FP + TP)','FN / (FN + TN)','5TP / (5TP + 4FP + FN)','5TP / (5TP + FP + 4FN)','TP / (TP + FP + FN)','(TP + FN) / N','(TP + FP) / N','(FP + FN) / N','(TP·TN − FP·FN) / √(P·Q·(N−P)·(N−Q))','2(TP·TN − FP·FN) / (P(N−Q) + Q(N−P))','Recall + Specificity − 1']
+const names=['Precision','Recall','F1 score','Specificity','Accuracy','Balanced accuracy','NPV','False positive rate','False negative rate','False discovery rate','False omission rate','F0.5','F2','Jaccard','Prevalence','Predicted positive rate','Error rate','MCC','Cohen’s κ','Youden’s J','Markedness','G-mean','F1 negative','Macro F1','Weighted F1','Negative Jaccard','Macro Jaccard','Dice error','Balanced error','Positive agreement (joint)','Negative agreement (joint)','FP share of N','FN share of N','Predicted negative rate','Negative prevalence','F3','F0.25','Fowlkes–Mallows']
+const formulas=['TP / (TP + FP)','TP / (TP + FN)','2TP / (2TP + FP + FN)','TN / (TN + FP)','(TP + TN) / N','(Recall + Specificity) / 2','TN / (TN + FN)','FP / (FP + TN)','FN / (FN + TP)','FP / (FP + TP)','FN / (FN + TN)','5TP / (5TP + 4FP + FN)','5TP / (5TP + FP + 4FN)','TP / (TP + FP + FN)','(TP + FN) / N','(TP + FP) / N','(FP + FN) / N','(TP·TN − FP·FN) / √(P·Q·(N−P)·(N−Q))','2(TP·TN − FP·FN) / (P(N−Q) + Q(N−P))','Recall + Specificity − 1','Precision + NPV − 1','√(Recall × Specificity)','2TN / (2TN + FP + FN)','(F1 + F1 negative) / 2','(P × F1 + (N−P) × F1 negative) / N','TN / (TN + FP + FN)','(Jaccard + Negative Jaccard) / 2','1 − F1','1 − Balanced accuracy','TP / N','TN / N','FP / N','FN / N','(N−Q) / N','(N−P) / N','10TP / (10TP + FP + 9FN)','17TP / (17TP + 16FP + FN)','√(Precision × Recall)']
 function scores(t,f,g,u){
  const p=t+g,q=t+f,n=p+u+f,e=f+g,r=t/p,s=u/(u+f),d=t*u-f*g
- return [t/q,r,2*t/(2*t+e),s,(t+u)/n,(r+s)/2,u/(u+g),f/(f+u),g/p,f/q,g/(g+u),5*t/(5*t+4*f+g),5*t/(5*t+f+4*g),t/(t+e),p/n,q/n,e/n,d/Math.sqrt(p*q*(n-p)*(n-q)),2*d/(p*(n-q)+q*(n-p)),r+s-1]
+ const F=2*t/(2*t+e),G=2*u/(2*u+e)
+ return [t/q,r,2*t/(2*t+e),s,(t+u)/n,(r+s)/2,u/(u+g),f/(f+u),g/p,f/q,g/(g+u),5*t/(5*t+4*f+g),5*t/(5*t+f+4*g),t/(t+e),p/n,q/n,e/n,d/Math.sqrt(p*q*(n-p)*(n-q)),2*d/(p*(n-q)+q*(n-p)),r+s-1,t/q+u/(u+g)-1,Math.sqrt(r*s),G,(F+G)/2,((p?p*F:0)+(n-p?(n-p)*G:0))/n,u/(u+e),(t/(t+e)+u/(u+e))/2,1-F,1-(r+s)/2,t/n,u/n,f/n,g/n,(n-q)/n,(n-p)/n,10*t/(10*t+f+9*g),17*t/(17*t+16*f+g),Math.sqrt(t/q*r)]
 }
 function enumerate(n,a,p,k){
  if(!Number.isInteger(n)||n<1||n>1000000)throw Error('Enter a sample size from 1 to 1,000,000.')
@@ -90,11 +136,13 @@ function enumerate(n,a,p,k){
 }
 let rows,count,stats,chosen,points,bins,caption
 const cells=i=>rows.subarray(4*i,4*i+4), values=i=>scores(...cells(i))
-const unit=(v,j)=>j>=17?(v+1)/2:v
-const show=(v,j)=>!Number.isFinite(v)?'—':j>=17?v.toFixed(4):+(v*100).toFixed(3)+'%'
+const signed=j=>j>=17&&j<=20
+const unit=(v,j)=>signed(j)?(v+1)/2:v
+const show=(v,j)=>!Number.isFinite(v)?'—':signed(j)?v.toFixed(4):+(v*100).toFixed(3)+'%'
 const axis=id=>+$(id).value
-for(const id of ['x','y','metric'])$(id).innerHTML=names.map((m,j)=>'<option value="'+j+'">'+m+'</option>').join('')
+for(const id of ['x','y','metric','one','two'])$(id).innerHTML=names.map((m,j)=>'<option value="'+j+'">'+m+'</option>').join('')
 $('x').value=1;$('metric').value=2
+$('two').value=1
 function run(){
  const n=$('size').valueAsNumber,a=$('acc').valueAsNumber,p=$('pos').value===''?null:$('pos').valueAsNumber
  try{
@@ -119,7 +167,7 @@ function run(){
   }
   $('pick').max=$('slide').max=count
   chosen=Math.floor(count/2)
-  graph();histogram();selectRow(chosen)
+  order=null;sortKey=0;direction=1;page=1;graph();histogram();selectRow(chosen)
  }catch(err){$('results').hidden=true;$('error').textContent=err.message}
 }
 function selectRow(i){
@@ -137,22 +185,46 @@ function selectRow(i){
   const bar=s.missing===count?'':'<i style="left:'+100*unit(s.min,j)+'%;width:'+100*(unit(s.max,j)-unit(s.min,j))+'%"></i>'
   return '<tr><td>'+names[j]+'</td><td><b>'+show(v[j],j)+'</b></td><td>'+link(s.min,s.low)+'</td><td><div class="track">'+bar+'</div></td><td>'+link(s.max,s.high)+'</td><td>'+fmt(s.missing)+'</td><td>'+formulas[j]+'</td></tr>'
  }).join('')
- marker()
+ marker();table();compare()
 }
-function frame(id,x,y,peak){
- const el=$(id),w=el.clientWidth,h=el.clientHeight,c=el.getContext('2d'),l=peak?78:60,r=w-23,b=h-48,top=16
- el.width=w*2;el.height=h*2;c.scale(2,2);c.fillStyle='white';c.fillRect(0,0,w,h)
- c.font='11px system-ui';c.fillStyle='#52647c';c.strokeStyle='#e1e7f1'
- const tick=(j,k)=>j>=17?String(k/2-1):25*k+'%'
+const color=id=>$(id).value
+function palette(){
+ const colors=['315bd2 108778 ec641e ffffff 354763 dce4f0','83acff 50dabb ffb562 111d32 e1eafa 334862','146448 8f7322 b94326 f5faf3 233f32 d4e4d3','202020 828282 000000 ffffff 222222 dddddd','b13460 e68121 452779 fff7ed 502338 f2d5c4','0072b2 e69f00 cc79a7 ffffff 19232d dadfe3'][$('theme').selectedIndex].split(' ')
+ ;['ink','second','accent','paper','textcolor','line'].forEach((id,i)=>$(id).value='#'+colors[i])
+}
+function frame(id,x,y,peak,options={}){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,c=el.getContext('2d')
+ const fs=Math.min(axis('fs'),w<400?11:16),font=fs+'px '+color('font')
+ el.width=w*2;el.height=h*2;c.scale(2,2);c.fillStyle=color('paper');c.fillRect(0,0,w,h)
+ let l=peak?90:72,r=w-26,b=h-54,top=18
+ let legend=color('legend')
+ if(w<620&&['Left','Right'].includes(legend))legend='Top'
+ const keys=options.keys||(peak?[[names[x],'second']]:[['Possible','ink'],['Selected','accent']])
+ c.font=font;c.textAlign='left'
+ if(legend!=='Hidden'){
+  const side=['Left','Right'].includes(legend),space=side?Math.min(204,w*.28):w/keys.length
+  if(legend==='Left')l+=space
+  if(legend==='Right')r-=space
+  if(legend==='Top')top+=30
+  if(legend==='Bottom')b-=30
+  keys.forEach(([name,col],i)=>{
+   const xx=side?(legend==='Left'?6:w-space):i*space+8,yy=side?h/2+i*25:legend==='Bottom'?h-10:18
+   c.fillStyle=color(col);c.fillRect(xx,yy-9,10,10);c.fillStyle=color('textcolor');c.fillText(name,xx+16,yy,space-28)
+  })
+ }
+ c.fillStyle=color('textcolor');c.strokeStyle=color('line')
+ const tick=(j,k)=>signed(j)?String(k/2-1):25*k+'%'
  for(let k=0;k<=4;k++){
   const xx=l+(r-l)*k/4,yy=b-(b-top)*k/4
-  c.beginPath();c.moveTo(l,yy);c.lineTo(r,yy);c.stroke()
-  if(!peak){c.beginPath();c.moveTo(xx,b);c.lineTo(xx,top);c.stroke()}
-  c.textAlign='center';c.fillText(tick(x,k),xx,b+19)
-  c.textAlign='right';c.fillText(peak?fmt(peak*k/4):tick(y,k),l-7,yy+4)
+  c.setLineDash(color('dash')==='Solid'?[]:color('dash')==='Dashed'?[6,4]:[1,3])
+  if(['Both','Horizontal'].includes(color('grid'))){c.beginPath();c.moveTo(l,yy);c.lineTo(r,yy);c.stroke()}
+  if(['Both','Vertical'].includes(color('grid'))){c.beginPath();c.moveTo(xx,b);c.lineTo(xx,top);c.stroke()}
+  c.textAlign='center';c.fillText(options.xt?options.xt(k):tick(x,k),xx,b+21,(r-l)/4-2)
+  c.textAlign='right';c.fillText(options.yt?options.yt(k):peak?fmt(peak*k/4):tick(y,k),l-7,yy+4,l-28)
  }
- c.textAlign='center';c.font='600 12px system-ui';c.fillText(names[x],(r+l)/2,h-5)
- c.save();c.translate(12,(top+b)/2);c.rotate(-Math.PI/2);c.fillText(peak?'Matrices':names[y],0,0);c.restore()
+ c.setLineDash([]);c.textAlign='center';c.font='600 '+font
+ c.fillText(options.xlabel??names[x],(r+l)/2,b+45,r-l)
+ c.save();c.translate(14,(top+b)/2);c.rotate(-Math.PI/2);c.fillText(options.ylabel??(peak?'Matrices':names[y]),0,0,b-top);c.restore()
  return {c,l,r,b,top}
 }
 let background
@@ -160,15 +232,16 @@ function graph(){
  const x=axis('x'),y=axis('y'),{c,l,r,b,top}=frame('plot',x,y)
  points=new Float64Array(count*2).fill(NaN)
  let valid=0
- c.fillStyle=count>5000?'#244cc729':'#315bd297'
+ c.fillStyle=color('ink');c.globalAlpha=axis('alpha')/100;const radius=axis('radius'),shape=color('shape')
  for(let i=0;i<count;i++){
   const v=values(i),a=l+unit(v[x],x)*(r-l),d=b-unit(v[y],y)*(b-top)
   if(!Number.isFinite(a+d))continue
   points[2*i]=a;points[2*i+1]=d;valid++
-  if(count>5000)c.fillRect(a-1,d-1,2,2)
-  else{c.beginPath();c.arc(a,d,count<150?4:2.4,0,7);c.fill()}
+  if(shape==='Square')c.fillRect(a-radius,d-radius,2*radius,2*radius)
+  else if(shape==='Diamond'){c.beginPath();c.moveTo(a-radius,d);c.lineTo(a,d+radius);c.lineTo(a+radius,d);c.lineTo(a,d-radius);c.fill()}
+  else{c.beginPath();c.arc(a,d,radius,0,7);c.fill()}
  }
- background=c.getImageData(0,0,c.canvas.width,c.canvas.height)
+ c.globalAlpha=1; background=c.getImageData(0,0,c.canvas.width,c.canvas.height)
  $('coverage').textContent=fmt(valid)+' defined pairs · '+fmt(count-valid)+' undefined · Overlapping points may coincide.'
  marker()
 }
@@ -176,19 +249,19 @@ function marker(){
  const c=$('plot').getContext('2d'),a=points[chosen*2],d=points[chosen*2+1]
  c.putImageData(background,0,0)
  if(Number.isFinite(a+d)){
-  c.beginPath();c.arc(a,d,6,0,7);c.fillStyle='#ec641e';c.fill();c.lineWidth=2;c.strokeStyle='white';c.stroke()
+  c.beginPath();c.arc(a,d,6,0,7);c.fillStyle=color('accent');c.fill();c.lineWidth=2;c.strokeStyle=color('paper');c.stroke()
  }
- $('note').textContent=(Number.isFinite(a+d)?'Orange marks the selected matrix.':'Selected pair is undefined.')+' Select a point to inspect it.'
+ $('note').textContent=(Number.isFinite(a+d)?'Highlight marks the selected matrix.':'Selected pair is undefined.')+' Select a point to inspect it.'
 }
 function histogram(){
- const j=axis('metric'),freq=Array(20).fill(0)
+ const j=axis('metric'),nb=axis("nb"),freq=Array(nb).fill(0)
  for(let i=0;i<count;i++){
   const z=unit(values(i)[j],j)
-  if(Number.isFinite(z))freq[Math.max(0,Math.min(19,Math.floor(z*20+1e-12)))]++
+  if(Number.isFinite(z))freq[Math.max(0,Math.min(nb-1,Math.floor(z*nb+1e-12)))]++
  }
- const peak=Math.max(4,4*Math.ceil(Math.max(...freq)/4)),{c,l,r,b,top}=frame('hist',j,null,peak),step=(r-l)/20
+ const peak=Math.max(4,4*Math.ceil(Math.max(...freq)/4)),{c,l,r,b,top}=frame('hist',j,null,peak),step=(r-l)/nb
  bins={l,step,freq,j}
- freq.forEach((n,i)=>{c.fillStyle='#108778';c.fillRect(l+i*step+1,b,step-2,-n/peak*(b-top))})
+ freq.forEach((n,i)=>{c.fillStyle=color('second');c.fillRect(l+i*step+1,b,Math.max(1,step-2),-n/peak*(b-top))})
  $('bin').textContent=fmt(count-stats[j].missing)+' defined scores. Point to a bar for its count.'
 }
 function position(e){const box=e.target.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top]}
@@ -207,18 +280,18 @@ function inspect(e){
 $('plot').onclick=$('plot').onpointermove=inspect;$('plot').onpointerleave=marker
 $('hist').onpointermove=$('hist').onclick=e=>{
  const {l,step,freq,j}=bins,i=Math.floor((position(e)[0]-l)/step)
- const edge=k=>show(j>=17?k/10-1:k/20,j)
- if(i>=0&&i<20)$('bin').textContent=edge(i)+' to '+edge(i+1)+(i===19?' inclusive':' exclusive')+' · '+fmt(freq[i])+' matrices'
+ const edge=k=>show(signed(j)?2*k/freq.length-1:k/freq.length,j)
+ if(i>=0&&i<freq.length)$('bin').textContent=edge(i)+' to '+edge(i+1)+(i===freq.length-1?' inclusive':' exclusive')+' · '+fmt(freq[i])+' matrices'
 }
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 function png(id){
  const src=$(id),el=document.createElement('canvas'),c=el.getContext('2d')
- el.width=Math.max(src.width,1050);el.height=src.height+90;c.fillStyle='white';c.fillRect(0,0,el.width,el.height)
- c.fillStyle='#132442';c.font='bold 25px system-ui';c.fillText(id==='plot'?'Possible outcomes · Orange marks matrix #'+(chosen+1):'Distribution of '+names[axis('metric')],24,32)
+ el.width=Math.max(src.width,1050);el.height=src.height+90;c.fillStyle=color('paper');c.fillRect(0,0,el.width,el.height)
+ c.fillStyle=color('textcolor');c.font='bold 25px system-ui';c.fillText(color('title')||(id==='plot'?'Possible outcomes · Matrix #'+(chosen+1):id==='extra'?color('kind'):'Distribution of '+names[axis('metric')]),24,32,el.width-48)
  c.font='21px system-ui';c.fillText(caption,24,68);c.drawImage(src,(el.width-src.width)/2,90)
- el.toBlob(blob=>download(blob,id+'.png'))
+ const ext=color('format').toLowerCase();el.toBlob(blob=>download(blob,id+'.'+ext),'image/'+ext,.96)
 }
 $('csv').onclick=()=>{
  const parts=[['Matrix','TP','FP','FN','TN',...names].join(',')+'\r\n']
@@ -237,6 +310,116 @@ $('x').onchange=$('y').onchange=graph;$('metric').onchange=histogram
 $('inputs').oninput=()=>{$('results').hidden=true;$('error').textContent='Press Explore to calculate the new results.'}
 $('inputs').onsubmit=e=>{e.preventDefault();run()}
 $('reset').onclick=()=>{$('inputs').reset();$('x').value=1;$('y').value=0;$('metric').value=2;run()}
-window.onresize=()=>{if(!$('results').hidden){graph();histogram()}}
+$('imgExtra').onclick=()=>png('extra')
+$('kind').onchange=$('one').onchange=$('two').onchange=compare
+$('studio').oninput=e=>{
+ if(e.target.id==='theme')palette()
+ for(const id of ['plot','hist','extra'])$(id).style.height=color('height')+'px'
+ for(const id of ['png','bars','imgExtra'])$(id).textContent='↓ '+color('format')
+ redraw()
+}
+function redraw(){graph();histogram();compare()}
+window.onresize=()=>{if(!$('results').hidden){redraw()}}
+let order=null,sortKey=0,direction=1,page=1
+const columns=['Matrix','TP','FP','FN','TN',...names]
+function table(){
+ const size=axis('limit'),pages=Math.ceil(count/size)
+ page=Math.max(1,Math.min(page,pages))
+ const start=(page-1)*size,end=Math.min(count,start+size)
+ $('page').max=pages;$('page').value=page
+ $('pageinfo').textContent=fmt(start+1)+'–'+fmt(end)+' of '+fmt(count)+' · '+fmt(pages)+' pages'
+ $('head').innerHTML='<tr>'+columns.map((name,j)=>'<th><button data-col="'+j+'">'+name+(j===sortKey?(direction===1?' ↑':' ↓'):'')+'</button></th>').join('')+'</tr>'
+ let html=''
+ for(let k=start;k<end;k++){
+  const i=order?order[k]:k
+  html+='<tr class="'+(i===chosen?'active':'')+'"><td><button data-index="'+i+'">'+fmt(i+1)+'</button></td>'+[...cells(i),...values(i).map(show)].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+ }
+ $('body').innerHTML=html
+}
+$('head').onclick=e=>{
+ const j=+e.target.dataset.col
+ if(!Number.isInteger(j))return
+ direction=j===sortKey?-direction:1;sortKey=j
+ const v=Float64Array.from({length:count},(_,i)=>j===0?i:j<=4?rows[i*4+j-1]:values(i)[j-5])
+ order=Uint32Array.from({length:count},(_,i)=>i)
+ order.sort((a,b)=>Number.isNaN(v[a])?Number(!Number.isNaN(v[b])):Number.isNaN(v[b])?-1:direction*(v[a]-v[b]))
+ page=1;table()
+}
+$('body').onclick=$('ranges').onclick
+$('back').onclick=()=>{page--;table()};$('forward').onclick=()=>{page++;table()}
+$('page').onchange=()=>{page=Math.floor(axis('page'))||1;table()}
+$('limit').onchange=()=>{page=1;table()}
+function compare(){
+ const mode=$('kind').selectedIndex,a=axis('one'),d=axis('two'),pair=[a,d]
+ $('one').disabled=$('two').disabled=mode>=6
+ const keys=pair.map((j,i)=>[names[j],i?'second':'ink'])
+ const options={keys},note=$('explain')
+ let peak=0,series=[],nx=axis('nb'),cols=nx
+ const labels=['Precision','Recall','F1','Specificity','NPV']
+ if(mode===5){
+  const grid=new Uint32Array(nx*nx)
+  let high=0
+  const idx=z=>Math.max(0,Math.min(nx-1,Math.floor(z*nx)))
+  for(let i=0;i<count;i++){
+   const v=values(i)
+   if(Number.isFinite(v[a]+v[d]))high=Math.max(high,++grid[idx(unit(v[a],a))+nx*idx(unit(v[d],d))])
+  }
+  const {c,l,r,b,top}=frame('extra',a,d,0,{keys:[['Density · peak '+fmt(high),'ink'],['Selected','accent']]})
+  const dx=(r-l)/nx,dy=(b-top)/nx
+  c.fillStyle=color('ink')
+  grid.forEach((n,k)=>{if(n){c.globalAlpha=.18+.82*Math.log1p(n)/Math.log1p(high);c.fillRect(l+k%nx*dx,b-(Math.floor(k/nx)+1)*dy,dx,dy)}})
+  c.globalAlpha=1;c.strokeStyle=color('accent');c.lineWidth=2
+  const v=values(chosen)
+  if(Number.isFinite(v[a]+v[d]))c.strokeRect(l+idx(unit(v[a],a))*dx,b-(idx(unit(v[d],d))+1)*dy,dx,dy)
+  note.textContent=nx+' × '+nx+' bins. Darker or more saturated cells contain more matrices on a logarithmic scale. Peak count '+fmt(high)+'.'
+  return
+ }
+ if(mode>=6){
+  const ids=mode===6?[0,1,2,3,6]:[28,31,30,29],v=values(chosen)
+  if(mode===7)labels.splice(0,5,'TP','FN','FP','TN')
+  series=[ids.map(j=>v[j])]
+  if(mode===6)series.push(ids.map(j=>stats[j].max))
+  cols=ids.length;options.keys=[['Selected','ink']];if(mode===6)options.keys.push(['Maximum','second'])
+  options.xt=()=>'';options.xlabel='';options.ylabel=mode===6?'Score':'Share of samples'
+  note.textContent=mode===6?'Maxima may come from different matrices. Missing scores have no bar.':'The four cell shares add to 100%.'
+ }else{
+  series=pair.map(j=>{
+   const v=new Float64Array(count)
+   for(let i=0;i<count;i++)v[i]=unit(values(i)[j],j)
+   if(mode===0)return v
+   if(mode===1)return v.filter(Number.isFinite).sort()
+   const bins=new Uint32Array(nx)
+   for(const z of v)if(Number.isFinite(z))bins[Math.max(0,Math.min(nx-1,Math.floor(z*nx+1e-12)))]++
+   if(mode===2){let sum=0;return Float64Array.from(bins,n=>(sum+=n)/(count-stats[j].missing))}
+   peak=Math.max(peak,4,4*Math.ceil(Math.max(...bins)/4))
+   return bins
+  })
+  options.xlabel=['Matrix number','Rank among defined scores','Score bin upper edge','Score bin center','Score interval'][mode]
+  options.ylabel=['Score','Score','Cumulative share','Matrices','Matrices'][mode]
+  if(mode===0)options.xt=k=>fmt(Math.round(1+(count-1)*k/4))
+  note.textContent=['Matrix order follows correct count, TP and then FN. Adjacent matrices do not represent model thresholds.','Each series is sorted independently from low to high.','Each point includes all defined scores up through that bin.','Points show matrix counts at bin centers.','Each pair of bars compares counts in the same interval.'][mode]+' Undefined scores are omitted.'+(pair.some(signed)?' Signed metrics are rescaled from [−1, 1] to [0%, 100%].':'')
+ }
+ const {c,l,r,b,top}=frame('extra',0,0,peak,options),w=r-l,h=b-top
+ series.forEach((v,j)=>{
+  c.fillStyle=c.strokeStyle=color(j?'second':'ink');c.lineWidth=axis('weight');c.beginPath()
+  let pen=false
+  for(let i=0;i<v.length;i++){
+   if(!Number.isFinite(v[i])){pen=false;continue}
+   const y=b-h*v[i]/(peak||1)
+   if(mode>=4){
+    const step=w/cols,bw=step*.8/series.length
+    c.fillRect(l+(i+.1)*step+j*bw,y,bw*.94,b-y)
+   }else{
+    const x=l+w*(mode===2?(i+1)/nx:mode===3?(i+.5)/nx:v.length===1?.5:i/(v.length-1))
+    if(pen)c.lineTo(x,y);else c.moveTo(x,y)
+    pen=true
+    if(v.length<150||!Number.isFinite(v[i-1]))c.fillRect(x-2,y-2,4,4)
+   }
+  }
+  c.stroke()
+ })
+ if(mode>=6){c.fillStyle=color('textcolor');labels.forEach((s,i)=>c.fillText(s,l+w*(i+.5)/cols,b+24,w/cols-3))}
+}
+
 run()
 </script></html>
