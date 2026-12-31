@@ -43,3 +43,11 @@ Single-label accuracy measures correct predictions divided by total samples. Mic
 ## Development
 
 Open index.html directly. No build step or external packages are required. Run `node --test test.mjs` to check the calculations. GitHub Pages serves the gh-pages branch. Update its index.html alongside main when releasing a change.
+
+## Training and test curves
+
+Open [Binary](https://sabhishek.in/Research/#binary/curves), [Multiclass](https://sabhishek.in/Research/#multiclass/curves) or [Multilabel](https://sabhishek.in/Research/#multilabel/curves) curves. Paste one value per epoch, starting at epoch 1. All series should have the same number of values, up to 10,000. Select decimal or percent for accuracies. Loss values are unscaled.
+
+Validation histories and test histories are optional. A single test value appears at the last epoch as a point. To show an entire test curve, enter recorded scores for each epoch. Use validation for model selection and reserve the test set for final evaluation. The example dataset is illustrative and is labelled in chart exports. Clear it before entering your own values.
+
+The charts operate independently of the overall estimates. Each SVG exports with the current color theme.
