@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,simulate,metrics,report,runStats,combinedReport}=runInNewContext(core+';({readAccuracy,simulate,metrics,report,runStats,combinedReport})')
+const {readAccuracy,simulate,metrics,report,combinedReport}=runInNewContext(core+';({readAccuracy,simulate,metrics,report,combinedReport})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -73,13 +73,6 @@ test('Multilabel exact matches, pooled Jaccard, Hamming loss and label accuracy'
  assert.equal(advanced[0][1],.75)
  assert.equal(advanced[3][1],.5)
 })
-test('Repeated runs use sample standard deviation in percentage points',()=>{
- const {mean,sd}=runStats('90%, 91, 92')
- assert.equal(mean,91)
- assert.equal(sd,1)
- assert.throws(()=>runStats('90'))
- assert.throws(()=>runStats('90,101'))
-})
 test('One table retains every metric and distinguishes individual and averaged scores',()=>{
  for(const task of ['binary','single','multi']){
   const d=simulate(task,.9,task==='binary'?2:5,100,false)
@@ -95,4 +88,11 @@ test('One table retains every metric and distinguishes individual and averaged s
   assert.equal(rows.at(-1)[1],task==='binary'?'Positive class':task==='single'?'Class 2':'Label 2')
   assert.equal(new Set(rows.map(r=>r[0]+' '+r[1])).size,rows.length)
  }
+})
+
+test('Each calculator uses only the main form and a single table',()=>{
+ const page=readFileSync(new URL('./index.html',import.meta.url),'utf8')
+ assert.equal(page.match(/<table\b/g).length,1)
+ assert.doesNotMatch(page,/<details\b|<footer\b|id="(?:batch|time|train|runs|extras|guide)"/)
+ for(const id of page.matchAll(/\$\('([\w-]+)'\)/g))assert.ok(page.includes('id="'+id[1]+'"'),id[1])
 })
