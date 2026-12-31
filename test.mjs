@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText})')
+const {readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText,rocShape,rocSVG,rocColor}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText,rocShape,rocSVG,rocColor})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -112,4 +112,28 @@ test('Charts contain only plot elements, axis labels and legends',()=>{
 test('Clipboard contains only the table header and data rows',()=>{
  const rows=[['Accuracy','Overall','95.0000%'],['Recall','Macro','94.9800%']]
  assert.equal(tableText(rows),'Metric\tScope\tResult\nAccuracy\tOverall\t95.0000%\nRecall\tMacro\t94.9800%')
+})
+test('Modeled ROC areas match numerical integration and curves are monotone',()=>{
+ for(const mode of ['accuracy','auc'])for(const score of [0,.01,.25,.5,.572,.86,.973,.99,1]){
+  const {auc,points}=rocShape(score,mode)
+  let area=0
+  for(let j=1;j<points.length;j++){
+   const [a,b]=points[j-1],[x,y]=points[j]
+   assert.ok(x>=a&&y>=b)
+   area+=(x-a)*(y+b)/2
+  }
+  assert.ok(Math.abs(area-auc)<0.0001)
+  if(mode==='auc')assert.equal(auc,score)
+ }
+ assert.ok(Math.abs(rocShape(.9,'accuracy').auc-.96504)<.0001)
+ assert.throws(()=>rocShape(1.1,'accuracy'))
+})
+test('ROC legend preserves model order, escapes names and grows for larger comparisons',()=>{
+ const models=Array.from({length:12},(_,i)=>({name:i?'Rival '+i:'A&B <primary>',color:rocColor(i),...rocShape(.9,'auc')}))
+ const svg=rocSVG(models,'auc')
+ assert.equal((svg.match(/<polyline/g)||[]).length,12)
+ assert.ok(svg.includes('A&amp;B &lt;primary&gt; (AUC = 0.900)'))
+ assert.ok(svg.lastIndexOf('A&amp;B')<svg.lastIndexOf('Rival 11'))
+ assert.ok(svg.includes('height="1003"'))
+ assert.match(rocSVG(models.slice(0,1),'accuracy'),/Est\. AUC/)
 })
