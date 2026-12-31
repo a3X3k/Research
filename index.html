@@ -657,7 +657,7 @@ function saveChart(blob,filename){
 }
 document.querySelectorAll('[data-chart]').forEach(button=>button.onclick=async()=>{
  const {chart,type}=button.dataset
- const name=category+'-'+chart+'.'+type
+ const name=(chart==='accuracy'?'Accuracy':'Loss')+'.'+type
  const blob=new Blob([chartSVG(chart,historyData[chart])],{type:'image/svg+xml;charset=utf-8'})
  if(type==='svg'){saveChart(blob,name);return}
  const image=new Image(),url=URL.createObjectURL(blob)
