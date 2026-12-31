@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,simulate,metrics,report,runStats}=runInNewContext(core+';({readAccuracy,simulate,metrics,report,runStats})')
+const {readAccuracy,simulate,metrics,report,runStats,combinedReport}=runInNewContext(core+';({readAccuracy,simulate,metrics,report,runStats,combinedReport})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -79,4 +79,20 @@ test('Repeated runs use sample standard deviation in percentage points',()=>{
  assert.equal(sd,1)
  assert.throws(()=>runStats('90'))
  assert.throws(()=>runStats('90,101'))
+})
+test('One table retains every metric and distinguishes individual and averaged scores',()=>{
+ for(const task of ['binary','single','multi']){
+  const d=simulate(task,.9,task==='binary'?2:5,100,false)
+  const rows=combinedReport(task,d,'macro',1)
+  const original=['core','advanced','detail'].flatMap(part=>report(task,part,d,'macro',1))
+  assert.equal(rows.length,task==='binary'?20:21)
+  rows.forEach(([,scope,value,type],i)=>{
+   assert.ok(scope)
+   assert.equal(value,original[i][1])
+   assert.equal(type,original[i][2])
+  })
+  assert.equal(rows[0][1],'Overall')
+  assert.equal(rows.at(-1)[1],task==='binary'?'Positive class':task==='single'?'Class 2':'Label 2')
+  assert.equal(new Set(rows.map(r=>r[0]+' '+r[1])).size,rows.length)
+ }
 })
