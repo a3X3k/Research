@@ -21,11 +21,9 @@ Accuracy alone cannot determine measured scores. Use the results to explore assu
 | [Multiclass](https://sabhishek.in/Research/#multiclass) | Single-label core scores, balanced accuracy (macro recall), F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts, precision, recall, F1, specificity and Jaccard for one class |
 | [Multilabel](https://sabhishek.in/Research/#multilabel) | Exact match, precision, recall, F1, Hamming loss, pooled MCC and κ, label accuracy, F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts and one-vs-rest scores for a selected label |
 
-Each calculator shows all scores in one table with Metric, Scope and Result columns. Class and label numbers start at 1. Copy table includes all rows, the simulation label and the scope of each score. Optional measurements add rows marked Manual inputs.
+Each calculator shows all scores in one table with Metric, Scope and Result columns. Class and label numbers start at 1. Copy table includes all rows, the simulation label and the scope of each score.
 
-The optional model efficiency and repeated runs section works with all tasks. Enter a measured sample count and elapsed milliseconds for average processing time and throughput. Enter repeated accuracies in percent for the mean and sample standard deviation. An optional mean training accuracy gives the training minus test gap in percentage points. These calculations are independent of simulated scores.
-
-Metrics requiring additional evidence are described in the guide. Top-5 requires rankings, ROC and precision–recall curves require scores and true labels, and model size and FLOPs depend on the architecture.
+Top-5 requires rankings, ROC and precision–recall curves require scores and true labels, and model size and FLOPs depend on the architecture.
 
 ## Simulation
 
