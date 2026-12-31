@@ -2,7 +2,7 @@
 
 [Open the classification calculator](https://sabhishek.in/Research/)
 
-Enter accuracy and dataset assumptions to explore a single hypothetical set of binary, multiclass or multilabel scores. The calculator works locally in the browser using manual inputs only. Copy table includes the estimate label and scenario in the clipboard text. The theme button switches between light and dark and remembers the preference on the device when available.
+Enter accuracy and dataset assumptions to explore a single hypothetical set of binary, multiclass or multilabel scores. The calculator works locally in the browser using manual inputs only. The theme button switches between light and dark and remembers the preference on the device when available.
 
 ## How to use
 
@@ -23,7 +23,7 @@ All calculators show one table of model-wide estimates. The shared metrics inclu
 | [Multiclass](https://sabhishek.in/Research/#multiclass) | Accuracy and balanced accuracy |
 | [Multilabel](https://sabhishek.in/Research/#multilabel) | Exact match, Hamming loss and label accuracy |
 
-Copy table includes every row with its aggregation method and the estimate label.
+Copy table places only the Metric, Scope and Result headings and the displayed rows on the clipboard.
 
 Top-5 requires rankings, ROC and precision–recall curves require scores and true labels, and model size and FLOPs depend on the architecture.
 
@@ -52,4 +52,4 @@ The curves tab has one input, the number of epochs (1 to 10,000). The last testi
 
 These are illustrative charts. The calculator uses a fixed seed and a rising trend for accuracy and a separate decay model for loss. The shaded areas show differences between the example series. The inputs cannot reconstruct training history, validation results, test trajectories or measured loss. Use recorded epoch logs for experimental reporting.
 
-PNG and SVG exports retain the illustration label and a white plot background in either theme.
+PNG and SVG exports use a white plot background in either theme. The explanation stays on the page. When sharing a chart or table, identify it as an illustration based on assumptions.
