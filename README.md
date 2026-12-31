@@ -1,8 +1,8 @@
 # Metric Atlas
 
-[Open the classification simulator](https://sabhishek.in/Research/)
+[Open the classification calculator](https://sabhishek.in/Research/)
 
-Enter accuracy and dataset assumptions to explore a single hypothetical set of binary, multiclass or multilabel scores. The simulator works locally in the browser using manual inputs only. Copy table includes the simulation label and scenario in the clipboard text. The theme button switches between light and dark and remembers the preference on the device when available.
+Enter accuracy and dataset assumptions to explore a single hypothetical set of binary, multiclass or multilabel scores. The calculator works locally in the browser using manual inputs only. Copy table includes the estimate label and scenario in the clipboard text. The theme button switches between light and dark and remembers the preference on the device when available.
 
 ## How to use
 
@@ -11,7 +11,7 @@ Enter accuracy and dataset assumptions to explore a single hypothetical set of b
 3. Set the number of classes or labels and the test size. Binary fixes the class count at two.
 4. Choose a class distribution and averaging method. Unknown uses balanced assumptions.
 
-Accuracy alone cannot determine measured scores. Use the results to explore assumptions. Do not report simulated values as measured experimental performance.
+Accuracy alone cannot determine measured scores. Use the results to explore assumptions. Do not report estimates as measured experimental performance.
 
 ## Which results apply?
 
@@ -21,11 +21,11 @@ Accuracy alone cannot determine measured scores. Use the results to explore assu
 | [Multiclass](https://sabhishek.in/Research/#multiclass) | Single-label core scores, balanced accuracy (macro recall), F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts, precision, recall, F1, specificity and Jaccard for one class |
 | [Multilabel](https://sabhishek.in/Research/#multilabel) | Exact match, precision, recall, F1, Hamming loss, pooled MCC and κ, label accuracy, F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts and one-vs-rest scores for a selected label |
 
-Each calculator shows all scores in one table with Metric, Scope and Result columns. Class and label numbers start at 1. Copy table includes all rows, the simulation label and the scope of each score.
+Each calculator shows all scores in one table with Metric, Scope and Result columns. Class and label numbers start at 1. Copy table includes all rows, the estimate label and the scope of each score.
 
 Top-5 requires rankings, ROC and precision–recall curves require scores and true labels, and model size and FLOPs depend on the architecture.
 
-## Simulation
+## Estimation method
 
 The correct count is rounded to the nearest integer. The limit is 10 million samples and 10,000 classes or labels. For single-label tasks each class needs at least one sample.
 
