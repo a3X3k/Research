@@ -6,12 +6,26 @@ Enter accuracy and dataset assumptions to explore a single hypothetical set of b
 
 ## How to use
 
-1. Choose Binary, Multiclass or Multilabel.
+1. Choose a classification task on the first screen. Each opens its own calculator. Use All categories to switch while retaining inputs in the current tab.
 2. Enter accuracy as a decimal or percentage. For example, 0.9678 and 96.78% are equivalent. Values from 0 through 1 without a percent sign are fractions. Use 1% for one percent.
 3. Set the number of classes or labels and the test size. Binary fixes the class count at two.
 4. Choose a class distribution and averaging method. Unknown uses balanced assumptions.
 
 Accuracy alone cannot determine measured scores. Use the results to explore assumptions. Do not report simulated values as measured experimental performance.
+
+## Which results apply?
+
+| Calculator | Core and advanced results | Additional view |
+| --- | --- | --- |
+| [Binary](https://sabhishek.in/Research/#binary) | Accuracy, precision, recall, F1, specificity, MCC, κ, balanced accuracy, G-mean, Youden’s J, false positive and negative rates, NPV | Positive-class confusion counts, F0.5, F2 and Jaccard |
+| [Multiclass](https://sabhishek.in/Research/#multiclass) | Single-label core scores, balanced accuracy (macro recall), F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts, precision, recall, F1, specificity and Jaccard for one class |
+| [Multilabel](https://sabhishek.in/Research/#multilabel) | Exact match, precision, recall, F1, Hamming loss, pooled MCC and κ, label accuracy, F0.5, F2, Jaccard, false positive and negative rates, NPV | Actual and predicted counts and one-vs-rest scores for a selected label |
+
+Each view shows one row. Class and label numbers start at 1. Copy table preserves the current view and simulation label.
+
+The optional model efficiency and repeated runs section works with all tasks. Enter a measured sample count and elapsed milliseconds for average processing time and throughput. Enter repeated accuracies in percent for the mean and sample standard deviation. An optional mean training accuracy gives the training minus test gap in percentage points. These calculations are independent of simulated scores.
+
+Metrics requiring additional evidence are described in the guide. Top-5 requires rankings, ROC and precision–recall curves require scores and true labels, and model size and FLOPs depend on the architecture.
 
 ## Simulation
 
