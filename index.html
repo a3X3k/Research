@@ -70,17 +70,6 @@ h2{font-size:21px;letter-spacing:-.65px;font-weight:650}
 .badge:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
 #caption{font-size:13px;color:var(--muted);margin-top:4px}
 #copy{border:1px solid var(--edge);padding:9px 14px}
-.note{padding:17px 28px;color:var(--muted);font-size:13px;align-items:flex-start;gap:10px;border-top:1px solid var(--edge)}
-.note svg{color:var(--accent);margin-top:1px}
-.note strong{color:var(--ink);font-weight:600}
-details{margin:17px 5px 0;color:var(--muted);font-size:13px}
-summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;width:fit-content;font-weight:590;color:var(--ink);padding:7px 0}
-summary::-webkit-details-marker{display:none}
-details[open] summary .down{transform:rotate(180deg)}
-.guide{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;padding:16px 0}
-.guide b{display:block;color:var(--ink);margin-bottom:4px}
-footer{font-size:12px;color:var(--muted);border-top:1px solid var(--edge);margin:18px 5px 0;padding-top:16px}
-footer a:hover{text-decoration:underline}
 @media(max-width:1100px){
 .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 .grid label{grid-column:span 2}.grid label:nth-last-child(-n+2){grid-column:span 3}
@@ -109,12 +98,11 @@ fieldset{width:100%}
 .control select{font-size:14px;padding-right:23px}
 .control svg:not(.down){display:none}.control .down{right:7px}
 #controls .hint{margin-top:12px}
-#result{margin-top:14px}.note{padding:14px 16px;font-size:12px}
+#result{margin-top:14px}
 h2{font-size:18px}.badge{font-size:10px;padding:3px 7px}
 .result-head .inline{gap:7px}
 #caption{font-size:12px}
 #copy{padding:8px}.copy-label{display:none}
-.guide{grid-template-columns:1fr}
 }
 @media(max-width:440px){.tabs svg{display:none}.hero p{max-width:87%}nav a span{display:none}.brand{font-size:19px}
 #copy{position:absolute;top:13px;right:12px}.result-head{position:relative}.result-head h2{font-size:17px}
@@ -140,16 +128,6 @@ h2{font-size:18px}.badge{font-size:10px;padding:3px 7px}
 #return svg{transform:rotate(180deg)}
 #inside .switcher{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #controls{padding-top:18px}
-#extras{margin:16px 0;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:10px 22px}
-#extras summary{width:100%;justify-content:space-between}
-#extras summary:after{content:'+';font-size:20px}
-#extras[open] summary:after{content:'−'}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:12px 0}
-.tools h3{margin:0 0 5px;color:var(--ink);font-size:16px}
-.tools label{display:block;margin:12px 0 0;font-weight:600}
-.tools input{display:block;width:100%;border:1px solid var(--edge);background:var(--input);padding:10px;border-radius:8px;font-size:15px;margin-top:4px}
-.tools output{display:block;margin-top:12px;color:var(--accent);font-weight:600;font-size:14px}
-#taskHelp{margin-top:8px}
 #homeNote{margin:25px auto;text-align:center;font-size:13px}
 #detailLabel{margin-top:10px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 #detailLabel select{max-width:180px;border:1px solid var(--edge);background:var(--input);padding:7px;border-radius:7px}
@@ -158,7 +136,7 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 #home{gap:12px}.choice{padding:18px}.art{gap:8px;height:86px}.art i{width:32px;height:32px}
 }
 @media(max-width:690px){
-#home,.tools{grid-template-columns:1fr}
+#home{grid-template-columns:1fr}
 .choice{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:16px}
 .choice h2{font-size:21px}.choice p{margin-bottom:8px;font-size:13px}
 .choice .sample{grid-column:1/-1;padding:8px 0 0;margin:0;border-bottom:0;font-size:12px}
@@ -169,7 +147,6 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 #reset{position:static;color:var(--muted);padding:6px}
 .hero{padding-bottom:58px}.hero p{max-width:88%}
 #controls{padding-top:13px}
-#extras{padding:8px 14px}
 }
 @media(max-width:440px){#result .result-head h2{font-size:16px}#result .result-head .inline{gap:5px}#detailLabel{width:100%}.choice{column-gap:6px}.art{gap:5px}}
 @media(prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}}
@@ -187,13 +164,10 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 #scores td:last-child{font-weight:650;font-size:16px;letter-spacing:-.02em}
 #scores td span{font-size:12px;color:var(--muted);background:var(--sub);border-radius:6px;display:inline-block;padding:3px 9px;font-weight:520}
 #scores td .individual{color:var(--accent);background:var(--tint)}
-#scores td .measured{color:var(--good);background:var(--mint)}
 #scores tbody tr:first-child{color:var(--accent);background:var(--tint)}
 #scores tbody tr:hover{background:var(--sub)}
-#extras{margin:14px 0 0}
-#extras output:empty{display:none}
 #detailLabel{margin-top:0}
-#result .note{border-top:none;padding-top:0}
+#feedback:not(:empty){padding:0 20px 14px;color:var(--accent);font-size:13px}
 @media(max-width:690px){
  #scores :is(th,td){padding:10px 9px;font-size:13px}
  #scores th:first-child{width:37%}
@@ -247,7 +221,7 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <span class="open">View multilabel results <span aria-hidden="true">→</span></span>
 </a>
 </div>
-<p class="helper" id="homeNote">Each calculator simulates one example from manual inputs. Accuracy alone cannot recover measured scores.</p>
+<p class="helper" id="homeNote">Simulated scores only. Accuracy alone cannot determine actual model performance.</p>
 </div>
 <div id="inside" hidden>
 <section id="controls" aria-label="Simulation settings">
@@ -262,25 +236,10 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <label><span id="distLabel">Class distribution</span><span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20v-5m5 5V8m5 12V4m5 16v-9"/></svg><select id="dist"><option value="unknown">Unknown</option><option value="even">Balanced</option><option value="skew">Imbalanced</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
 <label id="avgLabel">Averaging<span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg><select id="avg"><option value="macro">Macro</option><option value="micro">Micro</option><option value="weighted">Weighted</option><option value="binary" id="binaryOption" hidden>Positive class</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
 </div>
-<p class="hint inline" id="hint"><svg class="icon"><use href="#help"/></svg><span>Enter 0.9678 or 96.78% for the same accuracy. Type 1% for one percent. <span id="assumption"></span></span></p>
+<p class="hint inline" id="hint"><svg class="icon"><use href="#help"/></svg><span>Accuracy accepts 0.9678 or 96.78%.</span></p>
 <label id="detailLabel" hidden><span id="indexLabel">Class number</span><input type="number" id="which" min="1" value="1"></label>
 <p id="message" role="alert"></p>
 </section>
-<details id="extras">
-<summary>Optional inputs for efficiency and repeated runs</summary>
-<p>Your measurements add rows to the same table. The unit pp means percentage points.</p>
-<div class="tools">
-<div><h3>Inference speed</h3>
-<p>Time a batch on one device using the same conditions for each model.</p>
-<label>Samples processed<input id="batch" type="number" min="1" placeholder="e.g. 100"></label>
-<label>Total inference time (ms)<input id="time" type="number" min="0" step="any" placeholder="e.g. 250"></label>
-<output id="speed" aria-live="polite"></output></div>
-<div><h3>Run-to-run variation</h3>
-<p id="runHint"></p>
-<label>Test accuracies (%)<input id="runs" placeholder="e.g. 95.2, 96.1, 95.8"></label>
-<label>Mean training accuracy (%) · optional<input id="train" type="number" min="0" max="100" step="any" placeholder="e.g. 98.2"></label>
-<output id="spread" aria-live="polite"></output></div>
-</div></details>
 <section id="result" aria-labelledby="title" aria-live="polite">
 <div class="result-head row">
 <div><div class="inline"><h2 id="title">Estimated scores</h2><span class="badge inline">Simulated</span></div>
@@ -288,22 +247,10 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 
 <button id="copy" aria-label="Copy all results" title="Copy all results"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5v-.5A2.5 2.5 0 0 0 12.5 2h-8A2.5 2.5 0 0 0 2 4.5v8A2.5 2.5 0 0 0 4.5 15H5"/></svg><span class="copy-label">Copy table</span></button>
 </div>
-<div class="note inline"><svg class="icon"><use href="#help"/></svg><p><strong>Simulated example.</strong> Accuracy alone cannot determine your model’s actual scores. <span id="notice"></span><span id="feedback" role="status"></span></p></div>
+<p id="feedback" role="status"></p>
 <table id="scores" aria-labelledby="title"><thead><tr><th scope="col">Metric</th><th scope="col">Scope</th><th scope="col">Result</th></tr></thead><tbody id="output"></tbody></table>
 </section>
-<details id="guide">
-<summary><svg class="icon" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>How the simulation works<svg class="icon down"><use href="#chev"/></svg></summary>
-<div class="guide">
-<p id="singleGuide"><b>Dataset assumptions</b>Unknown and balanced use approximately equal class sizes. Imbalanced assigns one sample per class, then distributes the rest by weights 1, ½, ⅓ and so on. A fixed random seed selects which predictions are wrong and chooses a different class for each error. Repeating your inputs gives the same example.</p>
-<p id="multiGuide"><b>Multilabel classification</b>Accuracy measures exact label-set matches. Each failed sample has one wrong label. Balanced labels appear in about half the samples. Imbalanced labels appear in fractions ½, ⅓, ¼ and so on. Other scores use per-label binary decisions.</p>
-<p><b>Which average?</b>Macro gives each class equal weight. Weighted uses the number of actual examples in each class. Micro pools counts first. For single-label tasks, micro precision, recall and F1 equal accuracy. In binary mode, Positive class uses the second class alone.</p>
-<p><b>Reading the table</b>Precision measures how often positive predictions are right. Recall measures how many positives were found. F1 is their harmonic mean, calculated before averaging. Specificity measures how many negatives were correctly rejected.</p>
-<p><b>Correlation and agreement</b>Matthews correlation coefficient (MCC) and Cohen’s kappa (κ) use the whole result, independent of averaging. Both range from −1 to 1. Multilabel scores pool binary label decisions.</p>
-<p><b>Advanced metrics</b><span id="special"></span> NPV measures the fraction of negative predictions that are correct. Jaccard measures overlap divided by union. F0.5 favors precision and F2 favors recall.</p>
-<p><b>What requires more information?</b><span id="taskHelp"></span> Model size, FLOPs and training curves need architecture details or training logs.</p>
-<p><b>Limits and rounding</b>Accuracy uses a whole number of correct samples. A dash indicates an undefined score. Undefined per-class rates count as zero for macro and weighted averages. Simulations illustrate assumptions and cannot replace measured research results.</p>
-</div></details>
-</div><footer class="row"><span>Metric Atlas</span><span>All calculations run in your browser</span></footer>
+</div>
 </main>
 <script>
 'use strict'
@@ -441,14 +388,6 @@ function report(task,view,d,avg,index){
  if(multi)return [pct('Exact match',a),pct('Precision',p),pct('Recall',r),pct('F1 score',f),pct('Hamming loss',advanced(d,avg).hamming),coef('Pooled MCC',m),coef('Pooled κ',k)]
  return [pct('Accuracy',a),...basic(p,r,f,s),coef('MCC',m),coef('Cohen’s κ',k)]
 }
-function runStats(text){
- const v=text.split(',').map(s=>s.trim())
- requireThat(v.length>=2&&v.every(s=>/^\d*\.?\d+%?$/.test(s)&&parseFloat(s)<=100),'Enter at least two percentages from 0 to 100 separated by commas.')
- const values=v.map(parseFloat)
- const mean=values.reduce((a,b)=>a+b,0)/v.length
- const sd=Math.sqrt(values.reduce((a,x)=>a+(x-mean)**2,0)/(v.length-1))
- return {mean,sd}
-}
 function combinedReport(task,d,avg,index){
  const method={macro:'Macro',weighted:'Weighted',micro:'Micro',binary:'Positive class'}[avg]
  const individual=task==='binary'?'Positive class':(task==='multi'?'Label ':'Class ')+(index+1)
@@ -476,7 +415,7 @@ const categories={
 }
 let cacheKey='',data,copyText='',category='',task=''
 const states=new Map()
-const controlIds=['acc','classes','size','dist','avg','batch','time','train','runs']
+const controlIds=['acc','classes','size','dist','avg']
 function reset(){
  for(const id of controlIds)$(id).value=$(id).defaultValue||''
  $('avg').value=task==='binary'?'binary':'macro';$('dist').value='unknown'
@@ -498,10 +437,6 @@ function route(){
   task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
   $('binaryOption').hidden=task!=='binary'
   $('classes').min=task==='single'?3:2
-  $('multiGuide').hidden=task!=='multi';$('singleGuide').hidden=task==='multi';$('guide').open=false;$('extras').open=false
-  $('runHint').textContent=task==='multi'?'Use exact-match percentages from comparable test runs.':'Use accuracy percentages from comparable test runs.'
-  $('taskHelp').textContent=task==='binary'?'A ROC curve or precision–recall curve needs prediction scores and real labels at multiple thresholds. Calibration also requires probabilities.':task==='single'?'Top-5 accuracy needs ranked predictions. With five or fewer classes, the top five already cover every class. Class-wise ROC curves need scores for each class.':'Sample-wise Jaccard, ranking loss and average precision need individual label sets or ranking scores. Here Jaccard is calculated per label or from pooled counts.'
-  $('special').textContent=task==='binary'?'Balanced accuracy is the average of sensitivity and specificity. G-mean is their geometric mean. Youden’s J is their sum minus one. These metrics and the error rates use the second class as positive.':task==='single'?'Balanced accuracy is the mean of per-class recalls. Other advanced metrics use one class against all others before the selected averaging method.':'Hamming loss is the fraction of wrong label decisions. Label accuracy equals one minus Hamming loss. Exact match requires all labels on a sample to be correct.'
   reset()
   const saved=states.get(category)
   if(saved)controlIds.forEach((id,i)=>$(id).value=saved.values[i])
@@ -519,7 +454,6 @@ function update(){
  $('countLabel').textContent=multi?'Number of labels':'Number of classes'
  $('accLabel').textContent=multi?'Exact-match accuracy':'Accuracy'
  $('distLabel').textContent=multi?'Label distribution':'Class distribution'
- $('assumption').textContent=$('dist').value==='unknown'?'Unknown uses a balanced distribution.':''
  $('feedback').textContent=''
  $('detailLabel').hidden=binary
  $('indexLabel').textContent=multi?'Label number':'Class number'
@@ -537,51 +471,22 @@ function update(){
   const method=$('avg').selectedOptions[0].text
   $('title').textContent=categories[category][0]+' metrics'
   $('caption').textContent=fmt(data.correct)+' of '+fmt(n)+(multi?' exact matches':' correct')+' · '+fmt(k)+(multi?' labels':' classes')+' · '+method
-  const extra=measurements()
-  const tableRows=[...formatted,...extra]
   const fragment=document.createDocumentFragment()
-  for(const [name,scope,value] of tableRows){
+  for(const [name,scope,value] of formatted){
    const tr=document.createElement('tr')
    const th=document.createElement('th'),label=document.createElement('td'),score=document.createElement('td')
    th.scope='row';th.textContent=name
    const chip=document.createElement('span')
    chip.textContent=scope
    if(scope.startsWith('Class ')||scope.startsWith('Label '))chip.className='individual'
-   if(scope==='Manual inputs')chip.className='measured'
    label.append(chip);score.textContent=value
    tr.append(th,label,score);fragment.append(tr)
   }
   $('output').replaceChildren(fragment)
-  const notes=[]
-  if(multi)notes.push('Each incorrect sample has one wrong label.')
-  if(!multi&&avg==='micro')notes.push('Micro precision, recall and F1 equal accuracy for single-label tasks.')
-  if(Math.abs(data.correct/n-a)>1e-12)notes.push('The correct prediction count is rounded to a whole number.')
-  if(formatted.some(r=>r[2]==='—'))notes.push('A dash means the score is undefined.')
-  if(extra.length)notes.push('Manual rows use only the measurements you entered.')
-  $('notice').textContent=notes.join(' ')
-  copyText=['Metric Atlas · '+categories[category][0]+' · Simulated scores · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),'Metric\tScope\tResult',...tableRows.map(r=>r.join('\t'))].join('\n')
+  copyText=['Metric Atlas · '+categories[category][0]+' · Simulated scores · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),'Metric\tScope\tResult',...formatted.map(r=>r.join('\t'))].join('\n')
   $('message').textContent='';$('result').hidden=false
  }catch(err){$('message').textContent=err.message;$('result').hidden=true;copyText=''}
 }
-function measurements(){
- const rows=[]
- const n=$('batch').valueAsNumber,ms=$('time').valueAsNumber
- $('speed').textContent='';$('spread').textContent=''
- if(Number.isInteger(n)&&n>0&&ms>0){
-  rows.push(['Mean processing time','Manual inputs',(ms/n).toFixed(4)+' ms/sample'],['Throughput','Manual inputs',(1000*n/ms).toFixed(2)+' samples/s'])
- }else if($('batch').value||$('time').value)$('speed').textContent='Enter a positive whole count and a positive time.'
- const text=$('runs').value.trim()
- if(text){
-  try{
-   const {mean,sd}=runStats(text),train=$('train').valueAsNumber
-   rows.push(['Mean test accuracy','Manual inputs',mean.toFixed(3)+'%'],['Sample standard deviation','Manual inputs',sd.toFixed(3)+' pp'])
-   requireThat(!$('train').value||train>=0&&train<=100,'Training accuracy must be from 0 to 100%.')
-   if(Number.isFinite(train))rows.push(['Training minus test','Manual inputs',(train-mean).toFixed(3)+' pp'])
-  }catch(e){$('spread').textContent=e.message}
- }
- return rows
-}
-for(const id of ['batch','time','train','runs'])$(id).oninput=update
 for(const id of ['acc','size','classes','which'])$(id).oninput=update
 for(const id of ['dist','avg'])$(id).onchange=update
 $('reset').onclick=()=>{reset();update()}
