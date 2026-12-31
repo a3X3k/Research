@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accuracy to precision, recall and F1</title>
+<title>Best possible scores by accuracy</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7fb;color:#142744;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main{width:min(900px,94%);margin:clamp(26px,8vh,90px) auto}
+main{width:min(790px,94%);margin:clamp(26px,8vh,90px) auto}
 h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;margin:0 0 24px}
 label{display:block;font-weight:650;margin-bottom:6px}
-input,button{font:inherit;color:inherit;background:#fff;border:1px solid #bccae0;border-radius:9px;padding:10px 14px}
+input{font:inherit;color:inherit;background:#fff;border:1px solid #bccae0;border-radius:9px;padding:10px 14px}
 #accuracy{width:210px;max-width:100%;font-size:21px;font-weight:600}
-input:focus,button:focus-visible{outline:3px solid #7299fa;outline-offset:2px}
+input:focus{outline:3px solid #7299fa;outline-offset:2px}
 small,p{color:#50617a;font-size:14px}
 small{display:block;margin-top:6px}
 section{margin-top:26px;background:white;border:1px solid #dae2ef;border-radius:14px;overflow:hidden;box-shadow:0 5px 20px #20355508}
@@ -23,41 +23,30 @@ p{margin:0}
 table{width:100%;border-collapse:collapse;text-align:right}
 th,td{padding:14px 16px;border-block:1px solid #e3e9f2;white-space:nowrap}
 th{font-size:14px;background:#eff4fc;color:#344a6a}
-td:nth-child(-n+3){font-weight:650;color:#174da7}
-td:nth-child(n+5){color:#56677f}
-tr:hover{background:#f7faff}
-footer{padding:15px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:14px}
-button{cursor:pointer;font-weight:600;color:#1c50ab;padding:7px 12px}
-button:hover{background:#f2f6ff}
-button:disabled{color:#8b96a7;cursor:default}
-#pages:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#page{width:84px;padding:6px}
+td{font-size:clamp(14px,3vw,22px);color:#174da7;font-weight:650}
+th,td{text-align:center}
+@media(max-width:450px){th,td{padding:12px 3px;font-size:13px}}
 #error{color:#a32b17;margin-top:10px}
-@media(max-width:650px){th,td{font-size:13px;padding:12px 8px}.intro,footer{padding:14px}h2{font-size:17px}main{width:96%}h1,label,#accuracy,small,#error{margin-left:8px}}
+@media(max-width:650px){.intro{padding:14px}h2{font-size:17px}main{width:96%}h1,label,#accuracy,small,#error{margin-left:8px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Accuracy to precision, recall and F1</h1>
+<h1>Best possible scores by accuracy</h1>
 <label for="accuracy">Enter accuracy</label>
 <input id="accuracy" type="text" inputmode="decimal" value="0.925" autocomplete="off" aria-describedby="hint error">
 <small id="hint">Enter a decimal or percentage. 0.925, 92.5 and 92.5% all mean 92.5%. For one percent, type 1%.</small>
 <p id="error" role="alert"></p>
 <section id="results">
 <div class="intro" aria-live="polite"><h2 id="heading"></h2>
-<p>Accuracy alone cannot tell you your exact scores. Each row shows one possible result.</p>
-<p id="assumption"></p></div>
+<p>Each score is the highest possible for that metric. One model may not achieve all four together.</p></div>
 <div class="scroll">
 <table aria-labelledby="heading">
-<thead><tr><th>Precision</th><th>Recall</th><th>F1 score</th><th>Specificity</th><th>False alarms</th><th>Missed positives</th><th id="positive" hidden>Actual positives</th></tr></thead>
+<thead><tr><th>Precision</th><th>Recall</th><th>F1 score</th><th>Specificity</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
 </div>
-<footer>
-<button id="toggle"></button>
-<div id="pages" hidden><button id="prev">Previous</button><label style="margin:0">Page <input id="page" inputmode="numeric"></label><span id="total"></span><button id="next">Next</button></div>
-<p id="missing" hidden>— means the score is undefined because its denominator is zero.</p>
-</footer>
+<p class="intro" id="note"></p>
 </section>
 </main>
 <script>
@@ -73,70 +62,44 @@ function parseAccuracy(raw){
  if(!match[2]&&correct<=scale)correct*=100n
  if(correct>100n*scale)throw Error('Accuracy must be between 0% and 100%.')
  while(scale>1n&&correct%10n===0n){scale/=10n;correct/=10n}
- const n=100n*scale, errors=n-correct
+ const n=100n*scale
  const pct=String(correct/scale)+(scale===1n?'':'.'+String(correct%scale).padStart(String(scale).length-1,'0'))+'%'
- return {n,correct,errors,pct,count:(correct+1n)*(errors+1n)}
+ return {n,correct,pct}
 }
 function rate(num,den){
  if(!den)return '—'
  const value=(20000n*num+den)/(2n*den)
- if(num&&value===0n)return '&lt;0.01%'
- if(num<den&&value===10000n)return '&gt;99.99%'
+ if(num&&value===0n)return '<0.01%'
+ if(num<den&&value===10000n)return '>99.99%'
  return String(value/100n)+'.'+String(value%100n).padStart(2,'0')+'%'
 }
-function result(tp,fp,fn,tn){
- return [rate(tp,tp+fp),rate(tp,tp+fn),rate(2n*tp,2n*tp+fp+fn),rate(tn,tn+fp),fp,fn]
+// Maximize each defined metric separately, with no restriction on class balance.
+function maxima({n,correct}){
+ const best=correct===0n?'0.00%':'100.00%'
+ return [best,best,rate(2n*correct,n+correct),best]
 }
-// Divide errors between the two classes while keeping class sizes equal.
-function examples({n,errors}){
- const half=n/2n,lo=errors>half?errors-half:0n,hi=errors-lo
- const out=[]
- for(let i=0n;i<=4n;i++){
-  const fn=lo+((hi-lo)*i+2n)/4n,fp=errors-fn
-  if(!out.length||out.at(-1)[5]!==fn)out.push(result(half-fn,fp,fn,half-fp))
- }
- return out
-}
-// Index every possible table directly, without storing the full set.
-function at({correct,errors},i){
- const tp=i/(errors+1n),fn=i%(errors+1n)
- return [...result(tp,errors-fn,fn,correct-tp),tp+fn]
-}
-const el=id=>document.getElementById(id),format=n=>n.toLocaleString('en-US')
-let data,all=false,page=1n
-const perPage=15n
-function render(){
- const pages=(data.count+perPage-1n)/perPage
- page=page<1n?1n:page>pages?pages:page
- el("positive").hidden=!all
- const list=all?[]:examples(data)
- if(all)for(let i=(page-1n)*perPage;i<page*perPage&&i<data.count;i++)list.push(at(data,i))
- el('heading').textContent='Possible scores at '+data.pct+' accuracy'
- el('assumption').textContent=all?'All class sizes are included for '+format(data.n)+' samples.':'These examples assume '+format(data.n/2n)+' positive and '+format(data.n/2n)+' negative samples.'
- el('rows').innerHTML=list.map(row=>'<tr>'+row.map(v=>'<td>'+(typeof v==='bigint'?format(v):v)+'</td>').join('')+'</tr>').join('')
- el('missing').hidden=!list.some(row=>row.includes('—'))
- el('toggle').textContent=all?'Back to examples':'View all '+format(data.count)+' possible results'
- el('pages').hidden=!all
- el('page').value=String(page)
- el('total').textContent='of '+format(pages)
- el('prev').disabled=page===1n
- el('next').disabled=page===pages
-}
+const el=id=>document.getElementById(id)
 function calculate(){
  const raw=el('accuracy').value
  try{
-  data=parseAccuracy(raw);page=1n;all=false;render()
+  const data=parseAccuracy(raw)
+  el('heading').textContent='Maximum scores at '+data.pct+' accuracy'
+  const row=document.createElement('tr')
+  for(const score of maxima(data)){
+   const cell=document.createElement('td')
+   cell.textContent=score
+   row.append(cell)
+  }
+  el('rows').replaceChildren(row)
+  el('note').textContent=data.correct===0n?'At zero accuracy, every prediction is wrong. All four scores are zero when defined.':
+   data.correct===data.n?'Perfect accuracy gives perfect scores when both classes are present.':
+   'With any mix of positive and negative cases allowed, precision, recall and specificity can each reach 100% separately. Only the F1 maximum changes with accuracy.'
   el('results').hidden=false;el('error').textContent=''
  }catch(e){
   el('results').hidden=true;el('error').textContent=raw.trim()?e.message:''
  }
 }
 el('accuracy').oninput=calculate
-el('toggle').onclick=()=>{all=!all;page=1n;render()}
-el('prev').onclick=()=>{page--;render()}
-el('next').onclick=()=>{page++;render()}
-el('page').onchange=e=>{if(/^\d{1,40}$/.test(e.target.value))page=BigInt(e.target.value);render()}
-el('page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 calculate()
 </script>
 </body>
