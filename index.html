@@ -135,6 +135,38 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
  thead th{font-size:10px}.hint{font-size:11px}#result,#controls{border-radius:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.choice:hover,.choice:hover canvas{transform:none}}
+#views{display:flex;gap:20px;align-items:center;justify-content:space-between;margin-bottom:22px}
+#views>div{background:var(--soft);padding:4px;border:1px solid var(--line);border-radius:13px;display:flex}
+#views button{border:0;background:none;color:var(--muted)}
+#views button[aria-pressed=true]{color:var(--tone);background:var(--panel);box-shadow:0 2px 5px #0001}
+#curves{padding-bottom:44px;display:grid;grid-template-columns:minmax(310px,.92fr) minmax(0,1.7fr);gap:22px;align-items:start}
+#entry{padding:22px}
+#entry h2,.plot h2{font-size:20px;letter-spacing:-.6px}
+#entry p,.plot p,#blank p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:7px}
+#entry label{display:block;margin-top:15px;font-size:13px;font-weight:550}
+#entry select,textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:block;margin-top:5px}
+textarea{resize:vertical;min-height:44px;height:48px;font-variant-numeric:tabular-nums}
+#entry .row button{padding:7px 11px}
+#entry .pair{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+#entry h3{font-size:14px;color:var(--tone);margin:0}
+#entry #curveError{color:var(--tone);font-weight:600}
+#plots{display:grid;gap:16px;min-width:0}
+.plot{padding:18px 20px 12px}
+.plot svg{width:100%;height:auto;display:block}
+.plot button{padding:7px 12px}
+.plot .row{flex-wrap:wrap}
+#blank{text-align:center;padding:60px 20px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--tone) 9%,var(--panel)),var(--panel))}
+#blank>svg{width:50px;height:50px;color:var(--tone);margin-bottom:12px}
+#blank h2{font-size:22px;letter-spacing:-.6px}
+#demo{background:var(--tone);color:var(--panel);margin-top:22px;border:none}
+#demo:hover{transform:translateY(-2px)}
+#demoNote{color:var(--tone);font-weight:600;font-size:13px}
+#entry #tip{margin-top:18px}
+@media(max-width:850px){#curves{grid-template-columns:1fr}#entry{padding:16px}.plot{padding:14px 10px}.plot .row{padding-inline:4px}
+#seriesFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}textarea{height:68px;font-size:16px}
+#views{gap:8px;flex-wrap:wrap}#views button{padding:8px 10px;font-size:12px}
+#blank{padding:24px 14px}}
+@media(max-width:490px){#views>div{width:100%}#views button{flex:1;padding-inline:3px}#views{margin-bottom:14px}}
 </style>
 </head>
 <body>
@@ -179,10 +211,11 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
 </div>
 <p id="homeNote">Overall estimates based on accuracy and dataset assumptions.</p>
 </div>
+<div id="views" hidden><a id="return" href="#home"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>All categories</a><div role="group" aria-label="Results"><button id="summaryView" aria-pressed="true">Overall scores</button><button id="curveView" aria-pressed="false">Training &amp; test curves</button></div></div>
 <div id="inside" hidden>
 <section id="controls" aria-label="Calculator settings">
 <div class="switcher">
-<a id="return" href="#home"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>All categories</a>
+<strong>Dataset</strong>
 <button id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
 </div>
 <div class="grid" id="inputs">
@@ -205,6 +238,33 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
 <p id="feedback" role="status"></p>
 <table id="scores" aria-labelledby="title"><thead><tr><th scope="col">Metric</th><th scope="col">Scope</th><th scope="col">Result</th></tr></thead><tbody id="output"></tbody></table>
 </section>
+</div>
+<div id="curves" hidden>
+<section id="entry">
+<div class="row"><h2>Epoch data</h2><button id="clearSeries">Clear</button></div>
+<p>Paste one value per epoch, separated by commas, spaces or new lines. Start at epoch 1.</p>
+<label>Accuracy scale<select id="units"><option value="100">Percent (0–100)</option><option value="1">Decimal (0–1)</option></select></label>
+<div id="seriesFields">
+<div class="pair"><h3>Accuracy</h3>
+<label>Training accuracy<textarea id="trainAcc" placeholder="72, 81, 87, 91" spellcheck="false"></textarea></label>
+<label>Validation accuracy<textarea id="valAcc" placeholder="70, 78, 83, 86" spellcheck="false"></textarea></label>
+<label>Test accuracy<textarea id="testAcc" placeholder="85 or a series" spellcheck="false"></textarea></label>
+</div>
+<div class="pair"><h3>Loss</h3>
+<label>Training loss<textarea id="trainLoss" placeholder="0.83, 0.57, 0.39, 0.28" spellcheck="false"></textarea></label>
+<label>Validation loss<textarea id="valLoss" placeholder="0.91, 0.68, 0.54, 0.47" spellcheck="false"></textarea></label>
+<label>Test loss<textarea id="testLoss" placeholder="0.49 or a series" spellcheck="false"></textarea></label>
+</div>
+</div>
+<p id="tip">Leave unavailable series blank. Use validation for model selection and reserve the test set for final evaluation.</p>
+<p id="curveError" role="alert"></p>
+</section>
+<div id="plots">
+<section id="blank"><svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 4v39h39M9 35l10-13 8 3 15-18M9 39l11-8 9 1 13-9" /></svg><h2>Plot your training history</h2><p>Enter at least two values for one series. A final accuracy alone cannot reconstruct a curve.</p><button id="demo">Try example data</button></section>
+<div id="demoNote" hidden>Illustrative example data</div>
+<section id="accPlot" class="plot" hidden><div class="row"><h2>Accuracy by epoch</h2><button id="exportAcc">Save SVG</button></div><div id="accSVG"></div><p id="accSummary"></p></section>
+<section id="lossPlot" class="plot" hidden><div class="row"><h2>Loss by epoch</h2><button id="exportLoss">Save SVG</button></div><div id="lossSVG"></div><p id="lossSummary"></p></section>
+</div>
 </div>
 </main>
 <script>
@@ -351,6 +411,28 @@ function combinedReport(task,d,avg){
  add('NPV',rates[5])
  return rows
 }
+const seriesNames=['trainAcc','valAcc','testAcc','trainLoss','valLoss','testLoss']
+function parseHistory(raw,units){
+ const series=seriesNames.map((field,i)=>{
+  const text=raw[i].trim()
+  if(!text)return []
+  const parts=text.split(/\s*,\s*|\s+/)
+  requireThat(parts.length<=10000,'Use up to 10,000 epochs.')
+  const name=['Training','Validation','Test'][i%3]+(i<3?' accuracy':' loss')
+  return parts.map((token,j)=>{
+   const x=token.endsWith('%')&&i<3&&units===100?token.slice(0,-1):token
+   const v=Number(x)
+   requireThat(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(x)&&Number.isFinite(v),name+' has an invalid value at position '+(j+1)+'.')
+   if(i>=3)return v
+   requireThat(v>=0&&v<=units,name+' must be between 0 and '+units+'. Check the accuracy scale.')
+   return v/units*100
+  })
+ })
+ const n=Math.max(...series.map(v=>v.length))
+ requireThat(n===0||n>=2,'Enter at least two values for one curve.')
+ requireThat(series.every((v,i)=>!v.length||v.length===n||(i%3===2&&v.length===1)),'Use the same number of epochs for each series. A single final test value is also allowed.')
+ return {series,n}
+}
 const $=id=>document.getElementById(id)
 const fmt=n=>n.toLocaleString('en-US')
 const percent=x=>x>0&&x<.0000005?'<0.0001%':x<1&&x>.9999995?'>99.9999%':(x*100).toFixed(4)+'%'
@@ -364,24 +446,31 @@ function reset(){
 }
 function route(){
  if(category){
+  curveState.set(category,{values:readSeries(),scale:$('units').value,example:exampleMode})
   states.set(category,controlIds.map(id=>$(id).value))
  }
- const key=location.hash.slice(1)
+ const [key,mode]=location.hash.slice(1).split('/')
+ const curves=mode==='curves'
  category=Object.hasOwn(categories,key)?key:''
  $('landing').hidden=!!category
- $('inside').hidden=!category
+ $('inside').hidden=!category||curves
+ $('curves').hidden=!category||!curves
+ $('views').hidden=!category
+ $('summaryView').setAttribute('aria-pressed',String(!curves))
+ $('curveView').setAttribute('aria-pressed',String(curves))
  const info=categories[category]
  document.body.dataset.page=category
  $('heading').textContent=info?info+' ':'Which results '
  const accent=document.createElement('em')
- accent.textContent=info?'performance':'do you want?'
+ accent.textContent=info?(curves?'curves':'performance'):'do you want?'
  $('heading').append(accent)
- document.title=info?info+' performance · Metric Atlas':'Metric Atlas · Classification calculator'
+ document.title=info?info+(curves?' curves':' performance')+' · Metric Atlas':'Metric Atlas · Classification calculator'
  if(info){
   task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
   $('classes').min=task==='single'?3:2
   reset()
   const saved=states.get(category)
+  restoreSeries(category)
   if(saved)controlIds.forEach((id,i)=>$(id).value=saved[i])
   update()
  }
@@ -439,6 +528,7 @@ function theme(dark){
 $('theme').onclick=()=>{
  const dark=!document.documentElement.classList.contains('dark')
  theme(dark)
+ chartUpdate()
  try{localStorage.setItem('metric-atlas-theme',dark?'dark':'light')}catch{}
 }
 try{theme(localStorage.getItem('metric-atlas-theme')!=='light')}catch{theme(true)}
@@ -512,9 +602,110 @@ function paint(canvas,kind,strip=false){
  }
 }
 function draw(){
+ if(category&&!$('curves').hidden){chartUpdate();return}
  if(category)paint($('motif'),category,true)
  else document.querySelectorAll('.art canvas').forEach(c=>paint(c,c.dataset.kind))
 }
+let exampleMode=false
+const curveState=new Map()
+const readSeries=()=>seriesNames.map(id=>$(id).value)
+function restoreSeries(key){
+ const saved=curveState.get(key)
+ seriesNames.forEach((id,i)=>$(id).value=saved?.values[i]||'')
+ $('units').value=saved?.scale||'100'
+ exampleMode=saved?.example||false
+}
+function renderChart(id,series,n){
+ const acc=id==='acc',suffix=acc?'%':''
+ const title=acc?'Accuracy':'Loss'
+ const W=Math.max(340,Math.floor($(id+'SVG').clientWidth)),H=W<480?265:292
+ const left=62,right=W-20,top=58,bottom=H-50
+ const all=series.flat()
+ let lo=Math.min(...all),hi=Math.max(...all)
+ const pad=(hi-lo)*.12||Math.max(.01,Math.abs(hi)*.04)
+ lo=lo>=0?Math.max(0,lo-pad):lo-pad
+ hi=acc?Math.min(100,hi+pad):hi+pad
+ const x=i=>left+i/(n-1)*(right-left),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top)
+ const theme=getComputedStyle(document.documentElement)
+ const color=k=>theme.getPropertyValue('--'+k).trim()
+ const palette=[color('violet'),color('aqua'),color('rose')]
+ const names=['Training','Validation','Test']
+ const fmtScore=v=>Number(v.toPrecision(6))+suffix
+ const showTick=v=>Number(v.toPrecision(4))+suffix
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+' by epoch" font-family="system-ui,sans-serif" font-size="11" fill="'+color('muted')+'"><rect width="100%" height="100%" fill="'+color('panel')+'"/>'
+ const line=(a,b,c,d,col)=>'<path d="M'+a+' '+b+' L'+c+' '+d+'" fill="none" stroke="'+col+'"/>'
+ const text=(a,b,t,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'">'+t+'</text>'
+ svg+=text(5,15,(exampleMode?'Example · ':'')+categories[category]+' · '+title+' by epoch','start')
+ for(let i=0;i<=4;i++){
+  const v=lo+(hi-lo)*i/4
+  svg+=line(left,y(v),right,y(v),color('line'))+text(left-8,y(v)+4,showTick(v),'end')
+ }
+ const steps=Math.min(n-1,W<480?4:8)
+ for(let i=0;i<=steps;i++){
+  const e=Math.round(i*(n-1)/steps)
+  svg+=text(x(e),bottom+19,e+1)
+ }
+ svg+=text((left+right)/2,H-6,'Epoch')
+ let legend=8
+ const summaries=[]
+ series.forEach((values,j)=>{
+  if(!values.length)return
+  const col=palette[j],label=names[j]
+  svg+='<circle cx="'+legend+'" cy="36" r="4" fill="'+col+'"/>'+text(legend+10,40,label,'start')
+  legend+=j===1?100:89
+  const single=values.length===1
+  if(!single){
+   const path=values.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ')
+   svg+='<path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+['none','7 4','2 4'][j]+'"/>'
+  }
+  values.forEach((v,i)=>{
+   if(values.length>80&&i!==values.length-1)return
+   const epoch=single?n:i+1
+   svg+='<circle cx="'+x(epoch-1)+'" cy="'+y(v)+'" r="'+(single?5:3)+'" fill="'+col+'" stroke="'+color('panel')+'"><title>'+label+' · Epoch '+epoch+' · '+fmtScore(v)+'</title></circle>'
+  })
+  summaries.push(label+' '+fmtScore(values.at(-1)))
+ })
+ $(id+'SVG').innerHTML=svg+'</svg>'
+ $(id+'Summary').textContent='Epoch '+n+' · '+summaries.join(' · ')
+}
+function chartUpdate(){
+ if(!category||$('curves').hidden)return
+ $('accPlot').hidden=$('lossPlot').hidden=$('demoNote').hidden=true
+ $('curveError').textContent=''
+ const values=readSeries()
+ $('blank').hidden=values.some(x=>x.trim())
+ if(!$('blank').hidden)return
+ try{
+  const {series,n}=parseHistory(values,Number($('units').value))
+  $('demoNote').hidden=!exampleMode
+  for(const [id,start] of [['acc',0],['loss',3]]){
+   const data=series.slice(start,start+3)
+   if(data.some(v=>v.length)){
+    $(id+'Plot').hidden=false
+    renderChart(id,data,n)
+   }
+  }
+ }catch(e){$('curveError').textContent=e.message}
+}
+$('demo').onclick=()=>{
+ const samples=['58, 66, 72, 77, 81, 83, 86, 89, 91, 92, 94, 95','54, 62, 68, 74, 77, 76, 82, 84, 85, 86, 85, 87','86.4','1.21, 1.04, .87, .71, .60, .52, .44, .37, .33, .27, .22, .19','1.32, 1.13, .96, .84, .74, .76, .62, .56, .50, .49, .51, .48','.52']
+ seriesNames.forEach((id,i)=>$(id).value=samples[i])
+ $('units').value='100';exampleMode=true;chartUpdate()
+}
+$('clearSeries').onclick=()=>{curveState.delete(category);restoreSeries(category);chartUpdate()}
+for(const id of [...seriesNames,'units'])$(id).oninput=chartUpdate
+for(const [id,button] of [['acc','exportAcc'],['loss','exportLoss']]){
+ $(button).onclick=()=>{
+  const blob=new Blob([$(id+'SVG').innerHTML],{type:'image/svg+xml;charset=utf-8'})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob)
+  a.download=category+'-'+(exampleMode?'example-':'')+(id==='acc'?'accuracy':'loss')+'.svg'
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+}
+
+$('summaryView').onclick=()=>location.hash=category
+$('curveView').onclick=()=>location.hash=category+'/curves'
 route()
 window.addEventListener('resize',draw)
 </script>
