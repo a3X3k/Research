@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,174 +8,133 @@
 <title>Metric Atlas · Classification calculator</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:light;--bg:#f1f4fa;--ink:#142039;--muted:#586782;--panel:#fff;--edge:#dde3ef;--sub:#f5f7fc;--input:#fff;--accent:#5346ca;--tint:#efedff;--good:#067468;--mint:#e2f8f2;--shadow:0 9px 28px #1d305709,0 2px 4px #1d305704}
-:root.dark{color-scheme:dark;--bg:#0c1325;--ink:#edf1ff;--muted:#adbad3;--panel:#141e35;--edge:#2c3955;--sub:#192540;--input:#101a30;--accent:#b6acff;--tint:#2a2855;--good:#7ce9ce;--mint:#123b3c;--shadow:0 10px 25px #03071820}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+:root{
+ color-scheme:light;--bg:#f5f6fc;--ink:#17192e;--muted:#5d637e;--panel:#ffffff;--line:#e1e4f0;--soft:#f4f5fb;--field:#fcfcff;
+ --glow:#dad7ff80;--shadow:0 14px 44px #2227560a;--violet:#6143d4;--aqua:#007767;--rose:#b42c72;--tone:var(--violet)
+}
+.dark{
+ color-scheme:dark;--bg:#090b14;--ink:#f5f5ff;--muted:#acb0c8;--panel:#111421;--line:#262a40;--soft:#181c2d;--field:#0d101d;
+ --glow:#38298444;--shadow:0 20px 64px #0002;--violet:#b6a3ff;--aqua:#65edd2;--rose:#ffa2ce
+}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 75% 580px at 50% -130px,var(--glow),transparent 90%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body[data-page=binary],.binaryTile{--tone:var(--aqua)}
+body[data-page=multilabel],.multiTile{--tone:var(--rose)}
+body[data-page=multiclass],.classTile{--tone:var(--violet)}
 [hidden]{display:none!important}
-h1,h2,p,fieldset{margin:0}
+h1,h2,p{margin:0}
 a,button{color:inherit;text-decoration:none;cursor:pointer}
+button,input,select{font:inherit;color:inherit}
+a,button,select,input{transition:background .2s,border-color .2s,box-shadow .2s,transform .2s,color .2s}
+:focus-visible{outline:3px solid var(--tone);outline-offset:4px}
 svg{vertical-align:middle;flex:none}
 .icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-button,input,select{font:inherit;color:inherit}
-button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;padding:8px 10px;border-radius:9px}
-button:hover{background:var(--sub);color:var(--accent)}
-:focus-visible{outline:3px solid #9488ff;outline-offset:3px}
-.wrap{width:min(1152px,92%);margin:auto}
-.row,.inline{display:flex;align-items:center;gap:12px}
-.row{justify-content:space-between;flex-wrap:wrap}
-header{position:relative;isolation:isolate;overflow:hidden;color:#f5f8ff;background:radial-gradient(ellipse at 81% 70%,#252958 0,transparent 51%),linear-gradient(110deg,#0a142b 4%,#111c3a 62%,#131832)}
-nav{height:74px;border-bottom:1px solid #d3deff22}
-.brand{font-size:21px;letter-spacing:-.8px;gap:10px;font-weight:680}
-nav a{font-size:13px;color:#d9e2f8;font-weight:550}
-nav a:hover{color:#90f3dd}
-#theme{width:38px;height:38px;border:1px solid #d7e4ff33;background:#ffffff0a;border-radius:50%;margin-left:8px;color:white}
-#theme:hover{background:#ffffff1c}
-#landscape{position:absolute;width:100%;height:calc(100% - 74px);bottom:0;left:0;z-index:-1;pointer-events:none}
-.hero{padding:39px 0 100px}
-.eyebrow{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:2px;color:#87eddc;display:flex;align-items:center;gap:10px}
-.eyebrow:before{content:'';display:inline-block;width:24px;height:2px;background:currentColor}
-h1{font-size:clamp(39px,4.2vw,59px);font-weight:620;letter-spacing:-.055em;line-height:1.13;margin:9px 0 12px}
-h1 span{color:#a5f1df}
-.hero p{color:#c5cfe6;font-size:16px;max-width:530px}
-main.wrap{position:relative;margin-top:-64px;padding-bottom:28px}
-section{background:var(--panel);border:1px solid var(--edge);border-radius:20px;box-shadow:var(--shadow)}
-#controls{padding:23px 28px 24px}
-fieldset{border:0;padding:0;display:flex;align-items:center;gap:4px;border-radius:12px;background:var(--sub);max-width:100%}
-.tabs{display:flex;gap:4px;width:100%;padding:4px}
-.tabs label{cursor:pointer;flex:1;text-align:center;position:relative}
-.tabs input{position:absolute;opacity:0;width:1px;height:1px}
-.tabs span{display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 17px;font-weight:590;font-size:13px;color:var(--muted);border-radius:9px;transition:background .16s}
-.tabs input:checked+span{background:var(--panel);color:var(--accent);box-shadow:0 1px 5px #142c5f1c,0 0 0 1px #97a6cb26}
-.tabs input:focus-visible+span{outline:3px solid #9488ff}
-.tabs span:hover{color:var(--accent)}
-#reset{color:var(--muted)}
-.grid{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.15fr 1fr;gap:16px;margin-top:22px}
-.grid.binary{grid-template-columns:repeat(4,1fr)}
-.grid label{min-width:0;font-weight:600;font-size:13px}
-.control{display:flex;align-items:center;margin-top:7px;position:relative}
-.control .icon{position:absolute;left:14px;color:var(--muted);pointer-events:none}
-.control .down{left:auto;right:12px;width:15px}
-.control input,.control select{display:block;appearance:none;min-width:0;width:100%;height:49px;font-size:16px;font-weight:520;background:var(--input);border:1px solid var(--edge);border-radius:10px;padding:0 10px 0 41px;transition:box-shadow .15s,border-color .15s}
-.control select{cursor:pointer;padding-right:32px;font-size:15px}
-.control input:hover,.control select:hover{border-color:#8595ba}
-.control input:focus,.control select:focus{outline:none;border-color:#8274fa;box-shadow:0 0 0 3px #857aff26}
-#acc{color:var(--accent);font-weight:680;border-color:#8778eb80;background:var(--tint)}
-#controls .hint{margin-top:15px;font-size:12px;color:var(--muted);gap:7px;align-items:flex-start}
-#controls .hint svg{width:15px;height:15px;margin-top:2px}
-#message:not(:empty){padding:14px 0 0;color:var(--accent);font-weight:600}
-#result{margin-top:20px;overflow:hidden}
-.result-head{padding:22px 28px 20px}
-h2{font-size:21px;letter-spacing:-.65px;font-weight:650}
-
-
-#caption{font-size:13px;color:var(--muted);margin-top:4px}
-#copy{border:1px solid var(--edge);padding:9px 14px}
-@media(max-width:1100px){
-.grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-.grid label{grid-column:span 2}.grid label:nth-last-child(-n+2){grid-column:span 3}
-.grid.binary{grid-template-columns:1fr 1fr}.grid.binary label:nth-child(n){grid-column:span 1}
-.hero p{max-width:48vw}
-}
-@media(max-width:690px){
-.wrap{width:93%}
-nav{height:64px}#landscape{height:75%;opacity:.63;left:21%}
-.hero{padding:26px 0 86px}
-h1{font-size:clamp(30px,7.6vw,42px);margin:7px 0}
-.hero p{font-size:14px;max-width:75%}
-.eyebrow{font-size:10px}
-main.wrap{margin-top:-39px}
-#controls,.result-head{padding:16px}
-#controls{position:relative}
-#reset{position:absolute;top:-47px;right:0;color:#ecf6ff;font-size:12px}
-#reset:hover{background:#ffffff17}
-fieldset{width:100%}
-.tabs span{padding:9px 4px;font-size:12px;gap:5px}
-.tabs svg{width:15px}
-.grid,.grid.binary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
-.grid label:nth-child(n){grid-column:span 1}
-.grid:not(.binary) label:first-child{grid-column:span 2}
-.control{margin-top:5px}.control input,.control select{height:44px;padding-left:11px;font-size:16px}
-.control select{font-size:14px;padding-right:23px}
-.control svg:not(.down){display:none}.control .down{right:7px}
-#controls .hint{margin-top:12px}
-#result{margin-top:14px}
-h2{font-size:18px}
-.result-head .inline{gap:7px}
-#caption{font-size:12px}
-#copy{padding:8px}.copy-label{display:none}
-}
-@media(max-width:440px){.tabs svg{display:none}.hero p{max-width:87%}nav a span{display:none}.brand{font-size:19px}
-#copy{position:absolute;top:13px;right:12px}.result-head{position:relative}.result-head h2{font-size:17px}
-}
-#home{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.choice{padding:26px;display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:20px;background:var(--panel);box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;--hue:var(--accent);--wash:var(--tint)}
-.choice:hover{transform:translateY(-4px);border-color:var(--hue);box-shadow:0 12px 28px #15213a16}
-.choice:first-child{--hue:var(--good);--wash:var(--mint)}
-.choice:last-child{--hue:#a3461a;--wash:#fff0df}
-.dark .choice:last-child{--hue:#ffbc8c;--wash:#432c2c}
-.choice h2{font-size:25px;letter-spacing:-1px}
-.choice p,.helper{color:var(--muted);font-size:14px;line-height:1.55}
-.choice p{margin:5px 0 20px;flex:1}
-.choice .sample{padding:16px 0;margin-bottom:18px;border-block:1px solid var(--edge);font-size:13px;line-height:1.7}
-.sample b,.open{color:var(--hue);font-weight:650}
-.open{display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.art{display:flex;align-items:center;justify-content:center;gap:10px;height:104px;background:var(--wash);color:var(--hue);border-radius:13px;margin-bottom:19px}
-.art i{font:600 14px system-ui;display:grid;place-items:center;width:39px;height:39px;border:1px dashed currentColor;border-radius:50%}
-.art i.on{background:var(--hue);border:1px solid var(--hue);color:var(--panel);box-shadow:0 0 0 4px var(--panel)}
-.choice:nth-child(2) .art i{border-radius:10px}
-.choice:nth-child(3) .art i{border-radius:8px 18px 18px 8px}
-#return{font-size:14px;color:var(--accent);font-weight:650;display:inline-flex;align-items:center;gap:8px;padding:6px 0}
+.wrap{margin:auto;width:min(1152px,91%)}
+.inline,.row,.switcher{display:flex;align-items:center;gap:10px}
+.row,.switcher{justify-content:space-between}
+nav{height:82px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:680;letter-spacing:-1px}
+.brand svg{width:38px;height:38px}
+nav a:not(.brand),button,#return{font-size:13px;font-weight:580}
+nav a:not(.brand),#reset,#return{color:var(--muted)}
+nav a:not(.brand):hover,#return:hover,#reset:hover{color:var(--tone)}
+button{border:1px solid var(--line);border-radius:11px;background:var(--panel);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px}
+button:hover{border-color:var(--tone);color:var(--tone)}
+#theme{margin-left:14px;border-radius:50%;padding:11px}
+.hero{text-align:center;padding:clamp(44px,7vh,85px) 0 42px}
+.eyebrow{color:var(--tone);font:650 11px/1.5 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:13px}
+.eyebrow:before,.eyebrow:after{content:"";width:28px;height:1px;background:currentColor;opacity:.65}
+h1{font-size:clamp(39px,5.2vw,74px);letter-spacing:-.065em;font-weight:600;line-height:1.12;margin:14px 0}
+h1:focus{outline:none}
+h1 em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.065em;color:var(--tone)}
+#subtitle{color:var(--muted);font-size:17px}
+#home{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.choice,section{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:24px;overflow:hidden}
+.choice{position:relative;display:flex;flex-direction:column;padding:9px;isolation:isolate}
+.choice:hover,.choice:focus-visible{transform:translateY(-6px);border-color:var(--tone);box-shadow:0 18px 56px color-mix(in srgb,var(--tone) 14%,transparent)}
+.art{width:100%;aspect-ratio:1.52;display:block;border-radius:16px;background:#0d1020;overflow:hidden}
+.art canvas{width:100%;height:100%;display:block;transition:transform .55s cubic-bezier(.16,.8,.32,1)}
+.choice:hover canvas{transform:scale(1.07)}
+.choice-body{padding:21px 16px 15px;display:flex;flex-direction:column;flex:1}
+.choice h2{font-size:29px;line-height:1.25;letter-spacing:-1.3px;font-weight:620}
+.choice p{font-size:15px;line-height:1.6;color:var(--muted);margin:8px 0 23px;flex:1}
+.open{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:600;color:var(--tone);border-top:1px solid var(--line);padding-top:16px}
+.open svg{height:33px;width:33px;border-radius:50%;padding:7px;background:color-mix(in srgb,var(--tone) 12%,transparent);transition:transform .25s}
+.choice:hover .open svg{transform:rotate(45deg)}
+#homeNote{font-size:13px;color:var(--muted);text-align:center;padding:26px 0 40px}
+body:not([data-page=""]) .hero{padding:30px 0 24px;text-align:left}
+body:not([data-page=""]) .eyebrow{display:none}
+body:not([data-page=""]) h1{font-size:clamp(32px,4vw,48px);margin:0;letter-spacing:-.05em}
+body:not([data-page=""]) #subtitle{display:none}
+#inside{display:grid;grid-template-columns:minmax(300px, .88fr) minmax(0,1.7fr);gap:24px;align-items:start;padding-bottom:50px}
+#controls{position:sticky;top:20px;padding:22px 25px 24px}
+.switcher{padding-bottom:17px;border-bottom:1px solid var(--line);margin-bottom:19px}
+#return{display:inline-flex;align-items:center;gap:7px}
 #return svg{transform:rotate(180deg)}
-#inside .switcher{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#controls{padding-top:18px}
-#homeNote{margin:25px auto;text-align:center;font-size:13px}
-#detailLabel{margin-top:10px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-#detailLabel select{max-width:180px;border:1px solid var(--edge);background:var(--input);padding:7px;border-radius:7px}
-h1{font-size:clamp(34px,3.8vw,54px)}
-@media(max-width:980px){
-#home{gap:12px}.choice{padding:18px}.art{gap:8px;height:86px}.art i{width:32px;height:32px}
+#reset{border:0;padding:5px;background:transparent}
+.grid{display:grid;gap:16px}
+.grid label{font-weight:580;font-size:13px;min-width:0}
+.control{display:flex;align-items:center;position:relative;margin-top:6px}
+.control svg{position:absolute;left:14px;pointer-events:none;color:var(--muted)}
+.control svg.down{left:auto;right:14px}
+.control input,.control select{font-size:16px;font-weight:510;appearance:none;width:100%;height:46px;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:0 38px 0 42px}
+.control select{cursor:pointer}
+.control :is(input,select):hover{border-color:var(--muted)}
+.control :is(input,select):focus{outline:none;border-color:var(--tone);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 16%,transparent)}
+#acc{background:color-mix(in srgb,var(--tone) 7%,var(--field));color:var(--tone);font-size:22px;font-weight:620;border-color:color-mix(in srgb,var(--tone) 45%,transparent);height:55px}
+.hint{font-size:12px;color:var(--muted);margin-top:17px;gap:6px}
+.hint svg{width:15px}
+#message:not(:empty){color:var(--tone);font-size:14px;margin-top:14px}
+.result-head{padding:24px 26px 22px;position:relative;isolation:isolate;background:linear-gradient(105deg,color-mix(in srgb,var(--tone) 9%,var(--panel)),var(--panel))}
+.result-head canvas{position:absolute;inset:0 0 0 auto;width:48%;height:100%;z-index:-1;opacity:.44;mask-image:linear-gradient(90deg,transparent 0%,black 85%)}
+.result-head h2{font-size:23px;letter-spacing:-.8px;font-weight:620;line-height:1.3}
+#caption,#feedback{font-size:13px;color:var(--muted);margin-top:5px}
+#feedback:not(:empty){padding:0 24px 9px}
+#copy{box-shadow:var(--shadow);flex:none}
+#scores{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-variant-numeric:tabular-nums}
+th,td{border-top:1px solid var(--line);padding:9px 26px;overflow-wrap:anywhere}
+th{font-size:14px;font-weight:540}
+thead th{color:var(--muted);font-size:11px;background:var(--soft);text-transform:uppercase;letter-spacing:.1em;font-weight:630;padding-block:11px}
+th:first-child{width:42%}
+th:nth-child(2){width:29%}
+th:last-child,td:last-child{text-align:right}
+td:last-child{font-size:16px;font-weight:650;letter-spacing:-.025em}
+td span{font-size:12px;color:var(--muted);font-weight:490}
+tbody tr:first-child{color:var(--tone)}
+tbody tr:first-child td:last-child{font-size:19px}
+tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
+@media(max-width:960px){
+ #home{gap:12px}.choice-body{padding:16px 9px 10px}.choice h2{font-size:24px}.choice p{font-size:14px}
+ #inside{gap:14px;grid-template-columns:270px 1fr}#controls{padding:16px}
+ th,td{padding-inline:14px}.result-head{padding:20px 15px}.copy-label{display:none}#copy{padding:10px}
 }
-@media(max-width:690px){
-#home{grid-template-columns:1fr}
-.choice{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:16px}
-.choice h2{font-size:21px}.choice p{margin-bottom:8px;font-size:13px}
-.choice .sample{grid-column:1/-1;padding:8px 0 0;margin:0;border-bottom:0;font-size:12px}
-.art{grid-column:2;grid-row:1/3;padding:8px;height:65px;align-self:center;margin:0}
-.art i{width:24px;height:24px;font-size:11px}
-.art i.on{box-shadow:0 0 0 2px var(--panel)}
-.open{grid-column:1/-1;margin-top:8px;font-size:13px}
-#reset{position:static;color:var(--muted);padding:6px}
-.hero{padding-bottom:58px}.hero p{max-width:88%}
-#controls{padding-top:13px}
+@media(max-width:760px){
+ nav{height:66px}.wrap{width:92%}
+ .hero{padding:36px 0 27px}#subtitle{font-size:15px}h1{font-size:clamp(36px,7vw,46px)}
+ #home,#inside{grid-template-columns:1fr}#controls{position:static}
+ .choice{display:grid;grid-template-columns:34% 1fr;align-items:center;padding:9px;border-radius:19px}
+ .art{aspect-ratio:auto;height:100%;border-radius:12px;min-height:138px;position:relative}
+ .art canvas{position:absolute;inset:0;object-fit:cover}
+ .choice-body{padding:7px 8px 6px 16px}.choice p{margin:5px 0 12px;line-height:1.42}
+ .open{border:0;padding:0}.open svg{width:26px;height:26px;padding:4px}
+ body:not([data-page=""]) .hero{padding:22px 0 18px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .grid:not(.binary) label:first-child{grid-column:span 2}
+ .control input,.control select{padding-left:12px;padding-right:24px;font-size:15px}
+ .control svg:not(.down){display:none}.control .down{right:8px}
+ .result-head h2{font-size:20px}#caption{font-size:12px}.switcher{margin-bottom:14px;padding-bottom:10px}
+ .result-head canvas{width:40%}
 }
-@media(max-width:440px){#result .result-head h2{font-size:16px}#result .result-head .inline{gap:5px}#detailLabel{width:100%}.choice{column-gap:6px}.art{gap:5px}}
-@media(prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}}
-
-#which{width:90px;background:var(--input);border:1px solid var(--edge);padding:7px;border-radius:8px}
-#heading:focus{outline:none}
-@media(min-width:691px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.three label:nth-child(n){grid-column:span 1}}
-#scores{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;font-size:14px}
-#scores :is(th,td){padding:10px 28px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
-#scores th{font-weight:560}
-#scores th:first-child{width:42%}
-#scores th:nth-child(2){width:27%}
-#scores :is(th,td):last-child{text-align:right}
-#scores thead{color:var(--muted);background:var(--sub);font-size:13px}
-#scores td:last-child{font-weight:650;font-size:16px;letter-spacing:-.02em}
-#scores td span{font-size:12px;color:var(--muted);background:var(--sub);border-radius:6px;display:inline-block;padding:3px 9px;font-weight:520}
-#scores td .individual{color:var(--accent);background:var(--tint)}
-#scores tbody tr:first-child{color:var(--accent);background:var(--tint)}
-#scores tbody tr:hover{background:var(--sub)}
-#detailLabel{margin-top:0}
-#feedback:not(:empty){padding:0 20px 14px;color:var(--accent);font-size:13px}
-@media(max-width:690px){
- #scores :is(th,td){padding:10px 9px;font-size:13px}
- #scores th:first-child{width:37%}
- #scores th:nth-child(2){width:29%}
- #scores td:last-child{font-size:14px}
- #scores td span{font-size:11px;padding:3px 4px}
- #result .result-head{gap:9px}
+@media(max-width:510px){
+ .brand{font-size:18px}.brand svg{width:32px}nav a:not(.brand) span{display:none}
+ #theme{margin-left:5px}.eyebrow{font-size:10px}
+ .hero h1{max-width:350px;margin:10px auto 12px}.choice h2{font-size:22px}.choice p{font-size:13px}
+ .control select{font-size:14px}.grid label{font-size:12px}
+ .control input{padding-right:5px}
+ th,td{padding:10px 9px}th{font-size:13px}th:first-child{width:40%}th:nth-child(2){width:28%}
+ td:last-child,tbody tr:first-child td:last-child{font-size:14px}td span{font-size:11px}
+ thead th{font-size:10px}.hint{font-size:11px}#result,#controls{border-radius:18px}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.choice:hover,.choice:hover canvas{transform:none}}
 </style>
 </head>
 <body>
@@ -186,9 +145,9 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
 </defs></svg>
 <header>
-<canvas id="landscape" aria-hidden="true"></canvas>
+
 <nav class="wrap row">
-<div class="brand inline"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 32 17 6q3-5 6 0l14 26" stroke="#9c93ff"/><path d="M10 32 20 14l10 18" stroke="#92eddc"/><path d="m17 32 3-6 3 6" stroke="white"/></svg>Metric Atlas</div>
+<a class="brand inline" href="#home"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 32 17 6q3-5 6 0l14 26" stroke="#9c93ff"/><path d="M10 32 20 14l10 18" stroke="#92eddc"/><path d="m17 32 3-6 3 6" stroke="currentColor"/></svg>Metric Atlas</a>
 <div class="inline">
 <a class="inline" href="https://github.com/a3X3k/Research" aria-label="GitHub repository"><svg class="icon" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span>GitHub</span></a>
 <button id="theme" aria-label="Switch to dark mode"><svg class="icon"><use href="#moon"/></svg></button>
@@ -196,32 +155,29 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <div class="wrap hero">
 <div class="eyebrow">Classification calculator</div>
 <h1 id="heading" tabindex="-1">Which results do you want?</h1>
-<p id="subtitle">Choose the classification task that matches your dataset.</p>
+<p id="subtitle">Choose how your model assigns labels.</p>
 </div>
 </header>
 <main class="wrap">
 <div id="landing">
 <div id="home">
-<a class="choice" href="#binary" aria-label="Binary results">
-<div class="art" aria-hidden="true"><i>0</i><i class="on">1</i></div>
-<h2>Binary</h2><p>One of two outcomes per sample.</p>
-<div class="sample"><b>Example</b> · Normal or abnormal<br>Explore sensitivity, specificity and false alarms.</div>
-<span class="open">View binary results <span aria-hidden="true">→</span></span>
+<a class="choice binaryTile" href="#binary" aria-label="Binary results">
+<div class="art" aria-hidden="true"><canvas data-kind="binary"></canvas></div>
+<div class="choice-body"><h2>Binary</h2><p>One of two outcomes, like normal or abnormal.</p>
+<span class="open">View results <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div>
 </a>
-<a class="choice" href="#multiclass" aria-label="Multiclass results">
-<div class="art" aria-hidden="true"><i>A</i><i class="on">B</i><i>C</i></div>
-<h2>Multiclass</h2><p>One class per sample from three or more choices.</p>
-<div class="sample"><b>Example</b> · Cat, dog or bird<br>Compare class averages and individual class scores.</div>
-<span class="open">View multiclass results <span aria-hidden="true">→</span></span>
+<a class="choice classTile" href="#multiclass" aria-label="Multiclass results">
+<div class="art" aria-hidden="true"><canvas data-kind="multiclass"></canvas></div>
+<div class="choice-body"><h2>Multiclass</h2><p>One of several classes, like a cat, dog or bird.</p>
+<span class="open">View results <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div>
 </a>
-<a class="choice" href="#multilabel" aria-label="Multilabel results">
-<div class="art" aria-hidden="true"><i class="on">A</i><i>B</i><i class="on">C</i></div>
-<h2>Multilabel</h2><p>Zero, one or several labels per sample.</p>
-<div class="sample"><b>Example</b> · Rain and wind in one clip<br>Explore exact matches, Hamming loss and label overlap.</div>
-<span class="open">View multilabel results <span aria-hidden="true">→</span></span>
+<a class="choice multiTile" href="#multilabel" aria-label="Multilabel results">
+<div class="art" aria-hidden="true"><canvas data-kind="multilabel"></canvas></div>
+<div class="choice-body"><h2>Multilabel</h2><p>Any number of labels, like rain and wind in the same clip.</p>
+<span class="open">View results <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div>
 </a>
 </div>
-<p class="helper" id="homeNote">Scores are estimates based on your inputs and assumed error patterns.</p>
+<p id="homeNote">Overall estimates based on accuracy and dataset assumptions.</p>
 </div>
 <div id="inside" hidden>
 <section id="controls" aria-label="Calculator settings">
@@ -234,14 +190,13 @@ h1{font-size:clamp(34px,3.8vw,54px)}
 <label id="classesLabel"><span id="countLabel">Number of classes</span><span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M9 3 5 21M19 3l-4 18M3 9h19M2 15h19"/></svg><input id="classes" inputmode="numeric" type="number" value="10" min="2" max="10000"></span></label>
 <label>Test samples<span class="control"><svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><input id="size" inputmode="numeric" type="number" value="10000" min="1" max="10000000"></span></label>
 <label><span id="distLabel">Class distribution</span><span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20v-5m5 5V8m5 12V4m5 16v-9"/></svg><select id="dist"><option value="unknown">Unknown</option><option value="even">Balanced</option><option value="skew">Imbalanced</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
-<label id="avgLabel">Averaging<span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg><select id="avg"><option value="macro">Macro</option><option value="micro">Micro</option><option value="weighted">Weighted</option><option value="binary" id="binaryOption" hidden>Positive class</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
+<label id="avgLabel">Averaging<span class="control"><svg class="icon" viewBox="0 0 24 24"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg><select id="avg"><option value="macro">Macro</option><option value="micro">Micro</option><option value="weighted">Weighted</option></select><svg class="icon down"><use href="#chev"/></svg></span></label>
 </div>
-<p class="hint inline" id="hint"><svg class="icon"><use href="#help"/></svg><span>Accuracy accepts 0.9678 or 96.78%.</span></p>
-<label id="detailLabel" hidden><span id="indexLabel">Class number</span><input type="number" id="which" min="1" value="1"></label>
+<p class="hint inline" id="hint"><svg class="icon"><use href="#help"/></svg><span>Enter 0.9678 or 96.78% for accuracy.</span></p>
 <p id="message" role="alert"></p>
 </section>
 <section id="result" aria-labelledby="title" aria-live="polite">
-<div class="result-head row">
+<div class="result-head row"><canvas id="motif" aria-hidden="true"></canvas>
 <div><h2 id="title">Estimated scores</h2>
 <p id="caption"></p></div>
 
@@ -311,7 +266,7 @@ function estimateCounts(task,a,k,n,skew){
 function ratios(t,f,g,u){
  return [t/(t+f),t/(t+g),2*t/(2*t+f+g),u/(u+f)]
 }
-function metrics(data,avg,positive=0){
+function metrics(data,avg){
  const {actual,pred,hit,n,correct,multi}=data,k=actual.length
  let t=0,f=0,g=0,u=0,dot=0,aa=0,pp=0,weight=0
  let scores=[0,0,0,0]
@@ -320,16 +275,14 @@ function metrics(data,avg,positive=0){
   t+=h;f+=p-h;g+=a-h;u+=z
   dot+=a*p;aa+=a*a;pp+=p*p
   const r=ratios(h,p-h,a-h,z)
-  if(avg==='binary'){
-   if(i===positive)scores=r
-  }else if(avg!=='micro'){
+  if(avg!=='micro'){
    const w=avg==='weighted'?a:1
    weight+=w
    r.forEach((v,j)=>scores[j]+=w*(Number.isFinite(v)?v:0))
   }
  }
  if(avg==='micro')scores=ratios(t,f,g,u)
- else if(avg!=='binary')scores=scores.map(x=>x/weight)
+ else scores=scores.map(x=>x/weight)
  let mcc,kappa
  if(multi){
   const det=t*u-f*g
@@ -366,85 +319,74 @@ function advanced(d,avg){
  const rates=avg==='micro'?diagnostic(...total):sums.map(x=>x/weights)
  return {rates,balanced:recall/d.hit.length,hamming:(total[1]+total[2])/(d.n*d.hit.length)}
 }
-function report(task,view,d,avg,index){
- const binary=task==='binary',multi=task==='multi'
- const pct=(name,v)=>[name,v,'%'],coef=(name,v)=>[name,v,'coef'],count=(name,v)=>[name,v,'count']
- const basic=(p,r,f,s)=>[pct('Precision',p),pct('Recall',r),pct('F1 score',f),pct('Specificity',s)]
- if(view==='detail'){
-  const [t,f,g,u]=cells(d,binary?1:index)
-  const diag=diagnostic(t,f,g,u)
-  if(binary)return [count('True positives',t),count('False positives',f),count('False negatives',g),count('True negatives',u),pct('F0.5',diag[7]),pct('F2',diag[8]),pct('Jaccard',diag[6])]
-  return [count('Actual',t+g),count('Predicted',t+f),...basic(...ratios(t,f,g,u)),pct('Jaccard',diag[6])]
- }
- if(view==='advanced'){
-  if(binary){
-   const [b,g,j,fp,fn,npv]=diagnostic(...cells(d,1))
-   return [pct('Balanced acc.',b),pct('G-mean',g),coef('Youden’s J',j),pct('False positive rate',fp),pct('False negative rate',fn),pct('NPV',npv)]
-  }
-  const {rates,balanced,hamming}=advanced(d,avg)
-  return [multi?pct('Label accuracy',1-hamming):pct('Balanced acc.',balanced),pct('F0.5',rates[7]),pct('F2',rates[8]),pct('Jaccard',rates[6]),pct('False positive rate',rates[3]),pct('False negative rate',rates[4]),pct('NPV',rates[5])]
- }
- const [a,p,r,f,s,m,k]=metrics(d,avg,1)
- if(multi)return [pct('Exact match',a),pct('Precision',p),pct('Recall',r),pct('F1 score',f),pct('Hamming loss',advanced(d,avg).hamming),coef('Pooled MCC',m),coef('Pooled κ',k)]
- return [pct('Accuracy',a),...basic(p,r,f,s),coef('MCC',m),coef('Cohen’s κ',k)]
-}
-function combinedReport(task,d,avg,index){
- const method={macro:'Macro',weighted:'Weighted',micro:'Micro',binary:'Positive class'}[avg]
- const individual=task==='binary'?'Positive class':(task==='multi'?'Label ':'Class ')+(index+1)
+function combinedReport(task,d,avg){
+ const method={macro:'Macro',weighted:'Weighted',micro:'Micro'}[avg]
+ const multi=task==='multi'
+ const [a,p,r,f,s,m,k]=metrics(d,avg)
+ const {rates,balanced,hamming}=advanced(d,avg)
  const rows=[]
- for(const part of ['core','advanced','detail']){
-  for(const [metric,value,type] of report(task,part,d,avg,index)){
-   let scope=method
-   if(part==='detail'||(part==='advanced'&&task==='binary'))scope=individual
-   else if(metric==='Balanced acc.')scope='Macro recall'
-   else if(['Accuracy','Exact match','MCC','Cohen’s κ'].includes(metric))scope='Overall'
-   else if(['Pooled MCC','Pooled κ','Hamming loss','Label accuracy'].includes(metric))scope='All labels'
-   const name=({'Balanced acc.':'Balanced accuracy','Actual':'Actual count','Predicted':'Predicted count'})[metric]||metric
-   rows.push([name,scope,value,type])
-  }
+ const add=(name,value,scope=method,type='%')=>rows.push([name,scope,value,type])
+ add(multi?'Exact match':'Accuracy',a,'Overall')
+ add('Precision',p)
+ add('Recall',r)
+ add('F1 score',f)
+ add('Specificity',s)
+ if(multi){
+  add('Hamming loss',hamming,'All labels')
+  add('Label accuracy',1-hamming,'All labels')
+ }else add('Balanced accuracy',balanced,'Macro recall')
+ add('MCC',m,multi?'Pooled':'Overall','coef')
+ add('Cohen’s κ',k,multi?'Pooled':'Overall','coef')
+ if(task==='binary'){
+  // Both measures are symmetric under interchange of the two classes.
+  const pair=diagnostic(...cells(d,1))
+  add('G-mean',pair[1],'Overall')
+  add('Youden’s J',pair[2],'Overall','coef')
  }
+ add('F0.5',rates[7])
+ add('F2',rates[8])
+ add('Jaccard',rates[6])
+ add('False positive rate',rates[3])
+ add('False negative rate',rates[4])
+ add('NPV',rates[5])
  return rows
 }
 const $=id=>document.getElementById(id)
 const fmt=n=>n.toLocaleString('en-US')
 const percent=x=>x>0&&x<.0000005?'<0.0001%':x<1&&x>.9999995?'>99.9999%':(x*100).toFixed(4)+'%'
-const categories={
- binary:['Binary','One of two classes per sample. The second class is treated as positive.'],
- multiclass:['Multiclass','One class per sample. Compare averages or inspect a single class.'],
- multilabel:['Multilabel','Each sample can have several labels. Enter the percentage of complete sets that match.']
-}
+const categories={binary:'Binary',multiclass:'Multiclass',multilabel:'Multilabel'}
 let cacheKey='',data,copyText='',category='',task=''
 const states=new Map()
 const controlIds=['acc','classes','size','dist','avg']
 function reset(){
  for(const id of controlIds)$(id).value=$(id).defaultValue||''
- $('avg').value=task==='binary'?'binary':'macro';$('dist').value='unknown'
- $('which').value='1'
+ $('avg').value='macro';$('dist').value='unknown'
 }
 function route(){
  if(category){
-  states.set(category,{values:controlIds.map(id=>$(id).value),index:$('which').value})
+  states.set(category,controlIds.map(id=>$(id).value))
  }
  const key=location.hash.slice(1)
  category=Object.hasOwn(categories,key)?key:''
  $('landing').hidden=!!category
  $('inside').hidden=!category
  const info=categories[category]
- $('heading').textContent=info?info[0]+' results':'Which results do you want?'
- $('subtitle').textContent=info?info[1]:'Choose the classification task that matches your dataset.'
- document.title=info?info[0]+' results · Metric Atlas':'Metric Atlas · Classification calculator'
+ document.body.dataset.page=category
+ $('heading').textContent=info?info+' ':'Which results '
+ const accent=document.createElement('em')
+ accent.textContent=info?'performance':'do you want?'
+ $('heading').append(accent)
+ document.title=info?info+' performance · Metric Atlas':'Metric Atlas · Classification calculator'
  if(info){
   task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
-  $('binaryOption').hidden=task!=='binary'
   $('classes').min=task==='single'?3:2
   reset()
   const saved=states.get(category)
-  if(saved)controlIds.forEach((id,i)=>$(id).value=saved.values[i])
-  $('which').value=saved?.index||'1'
+  if(saved)controlIds.forEach((id,i)=>$(id).value=saved[i])
   update()
  }
  window.scrollTo(0,0)
- landscape()
+ draw()
  $('heading').focus({preventScroll:true})
 }
 function update(){
@@ -455,19 +397,14 @@ function update(){
  $('accLabel').textContent=multi?'Exact-match accuracy':'Accuracy'
  $('distLabel').textContent=multi?'Label distribution':'Class distribution'
  $('feedback').textContent=''
- $('detailLabel').hidden=binary
- $('indexLabel').textContent=multi?'Label number':'Class number'
  try{
   const a=readAccuracy($('acc').value),n=$('size').valueAsNumber,k=binary?2:$('classes').valueAsNumber
   requireThat(task!=='single'||k>=3,'Multiclass requires at least three classes. For two, choose Binary.')
   const skew=$('dist').value==='skew',avg=$('avg').value
   const key=[task,a,k,n,skew].join('/')
   if(cacheKey!==key){data=estimateCounts(task,a,k,n,skew);cacheKey=key}
-  $('which').max=k
-  const idx=!binary?$('which').valueAsNumber-1:0
-  requireThat(Number.isInteger(idx)&&idx>=0&&idx<k,'Choose a number between 1 and '+fmt(k)+'.')
-  const rows=combinedReport(task,data,avg,idx)
-  const formatted=rows.map(([name,scope,v,type])=>[name,scope,!Number.isFinite(v)?'—':type==='%'?percent(v):type==='count'?String(v):v.toFixed(6)])
+  const rows=combinedReport(task,data,avg)
+  const formatted=rows.map(([name,scope,v,type])=>[name,scope,!Number.isFinite(v)?'—':type==='%'?percent(v):v.toFixed(6)])
   const method=$('avg').selectedOptions[0].text
   $('title').textContent='Estimated scores'
   $('caption').textContent=fmt(data.correct)+' of '+fmt(n)+(multi?' exact matches':' correct')+' · '+fmt(k)+(multi?' labels':' classes')+' · '+method
@@ -478,16 +415,15 @@ function update(){
    th.scope='row';th.textContent=name
    const chip=document.createElement('span')
    chip.textContent=scope
-   if(scope.startsWith('Class ')||scope.startsWith('Label '))chip.className='individual'
    label.append(chip);score.textContent=value
    tr.append(th,label,score);fragment.append(tr)
   }
   $('output').replaceChildren(fragment)
-  copyText=['Metric Atlas · '+categories[category][0]+' · Estimated scores · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),'Metric\tScope\tResult',...formatted.map(r=>r.join('\t'))].join('\n')
+  copyText=['Metric Atlas · '+categories[category]+' · Estimated scores · '+$('caption').textContent+' · '+(skew?'Imbalanced':'Balanced'),'Metric\tScope\tResult',...formatted.map(r=>r.join('\t'))].join('\n')
   $('message').textContent='';$('result').hidden=false
  }catch(err){$('message').textContent=err.message;$('result').hidden=true;copyText=''}
 }
-for(const id of ['acc','size','classes','which'])$(id).oninput=update
+for(const id of ['acc','size','classes'])$(id).oninput=update
 for(const id of ['dist','avg'])$(id).onchange=update
 $('reset').onclick=()=>{reset();update()}
 window.addEventListener('hashchange',route)
@@ -505,43 +441,82 @@ $('theme').onclick=()=>{
  theme(dark)
  try{localStorage.setItem('metric-atlas-theme',dark?'dark':'light')}catch{}
 }
-try{theme(localStorage.getItem('metric-atlas-theme')==='dark')}catch{}
-// Decorative contour lines in the masthead. Independent of the scores.
-function landscape(){
- const el=$('landscape'),ctx=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight
- const d=Math.min(2,window.devicePixelRatio||1)
- el.width=w*d;el.height=h*d
- ctx.scale(d,d)
- const start=w*.39,span=w-start
- const wash=ctx.createLinearGradient(start,0,w,0)
- wash.addColorStop(0,'#938aff00');wash.addColorStop(.3,'#958dff');wash.addColorStop(.65,'#79f7ee');wash.addColorStop(.94,'#948aff');wash.addColorStop(1,'#cfabff')
- ctx.strokeStyle=wash
- function height(x,t){
-  const peak=(center,width)=>Math.exp(-Math.pow((x-center)/width,2))
-  return h*(.67+.48*t-.54*peak(.57+.22*t,.129+.06*t)-.28*peak(.94-.17*t,.1)-.21*peak(.24-.2*t,.13)+.047*Math.sin(x*19+t*8))
- }
- for(let i=0;i<68;i++){
-  const t=i/67
-  ctx.beginPath()
-  for(let j=0;j<=320;j++){
-   const x=j/320
-   ctx.lineTo(start+x*span,height(x,t))
+try{theme(localStorage.getItem('metric-atlas-theme')!=='light')}catch{theme(true)}
+// Project three original parametric forms onto the category covers.
+function paint(canvas,kind,strip=false){
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h)return
+ const ratio=Math.min(3,Math.max(2,devicePixelRatio||1))
+ const signature=[w,h,kind,ratio].join()
+ if(canvas.dataset.painted===signature)return
+ canvas.dataset.painted=signature
+ canvas.width=w*ratio;canvas.height=h*ratio
+ const c=canvas.getContext('2d')
+ c.scale(ratio,ratio)
+ const [tone,low,light]={
+  binary:['#31e3be','#1365ba','#bdffde'],
+  multiclass:['#9671fb','#3643dc','#f1c8ff'],
+  multilabel:['#ff6499','#9733ba','#ffce9c']
+ }[kind]
+ const {sin,cos,PI}=Math,tau=PI*2
+ if(!strip){
+  const g=c.createRadialGradient(w*.5,h*.49,0,w*.5,h*.47,w*.79)
+  g.addColorStop(0,low+'84');g.addColorStop(.61,low+'24');g.addColorStop(1,'#050817')
+  c.fillStyle='#070b19';c.fillRect(0,0,w,h);c.fillStyle=g;c.fillRect(0,0,w,h)
+  for(let i=0;i<160;i++){
+   c.fillStyle=i%3===0?light+'66':tone+'55'
+   c.beginPath();c.arc((i*1.618%1)*w,((i*i*.03571)%1)*h,i%19===0?.96:.48,0,tau);c.fill()
   }
-  ctx.globalAlpha=.25+.5*(1-t)
-  ctx.lineWidth=i%8===0?1.15:.65
-  ctx.stroke()
  }
- ctx.globalAlpha=1
- for(const [x,t] of [[.34,.12],[.57,0],[.69,.24],[.85,.1],[.46,.37],[.93,0]]){
-  const px=start+x*span,py=height(x,t)
-  const halo=ctx.createRadialGradient(px,py,0,px,py,13)
-  halo.addColorStop(0,'#b4fffa99');halo.addColorStop(1,'#a5fffe00')
-  ctx.fillStyle=halo;ctx.fillRect(px-13,py-13,26,26)
-  ctx.fillStyle='#e5fffe';ctx.beginPath();ctx.arc(px,py,2.3,0,Math.PI*2);ctx.fill()
+ const scale=strip?h*.48:Math.min(w*.31,h*.385)
+ c.translate(strip?w*.52:w/2,h/2)
+ c.rotate(kind==='binary'?-.28:kind==='multiclass'?.16:-.22)
+ const point=(a,t)=>{
+  if(kind==='binary'){
+   const r=.37+.09*cos(2*a)
+   return [1.09*sin(a)+r*cos(t)*cos(a),.58*sin(2*a)-r*cos(t)*cos(2*a),.62*cos(a)+r*sin(t)]
+  }
+  if(kind==='multiclass'){
+   const r=.7+.33*cos(a*3+t*.74)+.18*cos(t)
+   return [r*sin(a),-r*cos(a),.3*sin(3*a+t*.74)+.42*sin(t)]
+  }
+  const r=.79+.38*cos(3*a+2*t)
+  return [1.12*r*cos(2*a+t),.85*r*sin(2*a+t),.52*sin(3*a+2*t)]
+ }
+ const lines=strip?44:84
+ for(let j=0;j<lines;j++){
+  const t=(j/(lines-1)-.5)*(kind==='binary'?tau:kind==='multiclass'?3.7:1.8)
+  const gradient=c.createLinearGradient(-scale,-scale,scale,scale)
+  gradient.addColorStop(0,light);gradient.addColorStop(.24,tone);gradient.addColorStop(.49,low);gradient.addColorStop(.7,light);gradient.addColorStop(1,tone)
+  c.strokeStyle=gradient
+  c.lineWidth=j%12===0?1:.58
+  const steps=strip?190:360
+  c.beginPath()
+  for(let i=0;i<=steps;i++){
+   const [x,y,z]=point(i/steps*tau,t)
+   const s=scale*(1+.16*z)
+   c.lineTo(x*s,y*s)
+  }
+  c.globalAlpha=strip?.46:j%12===0?.93:.43
+  c.stroke()
+ }
+ c.globalAlpha=1
+ if(strip)return
+ for(let j=0;j<8;j++){
+  const [x,y,z]=point((j*.618+.11)*tau,(j%3-1)*.6)
+  const s=scale*(1+.16*z),px=x*s,py=y*s
+  const glow=c.createRadialGradient(px,py,0,px,py,10)
+  glow.addColorStop(0,light);glow.addColorStop(1,tone+'00')
+  c.fillStyle=glow;c.fillRect(px-10,py-10,20,20)
+  c.fillStyle='white';c.beginPath();c.arc(px,py,1.3,0,tau);c.fill()
  }
 }
+function draw(){
+ if(category)paint($('motif'),category,true)
+ else document.querySelectorAll('.art canvas').forEach(c=>paint(c,c.dataset.kind))
+}
 route()
-window.addEventListener('resize',landscape)
+window.addEventListener('resize',draw)
 </script>
 </body>
 </html>
