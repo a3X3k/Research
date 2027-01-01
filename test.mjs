@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const core=readFileSync(new URL('./index.html',import.meta.url),'utf8').split('<script>')[1].split('const $=')[0]
-const {readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText,rocShape,rocSVG,rocColor}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText,rocShape,rocSVG,rocColor})')
+const {readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText,parseVector,empiricalROC,rocSVG,rocColor}=runInNewContext(core+';({readAccuracy,estimateCounts,metrics,combinedReport,illustrate,tableText,parseVector,empiricalROC,rocSVG,rocColor})')
 function near(actual,expected){
  assert.equal(actual.length,expected.length)
  expected.forEach((x,i)=>assert.ok(Math.abs(actual[i]-x)<1e-10,actual[i]+' != '+x))
@@ -113,27 +113,28 @@ test('Clipboard contains only the table header and data rows',()=>{
  const rows=[['Accuracy','Overall','95.0000%'],['Recall','Macro','94.9800%']]
  assert.equal(tableText(rows),'Metric\tScope\tResult\nAccuracy\tOverall\t95.0000%\nRecall\tMacro\t94.9800%')
 })
-test('Modeled ROC areas match numerical integration and curves are monotone',()=>{
- for(const mode of ['accuracy','auc'])for(const score of [0,.01,.25,.5,.572,.86,.973,.99,1]){
-  const {auc,points}=rocShape(score,mode)
-  let area=0
-  for(let j=1;j<points.length;j++){
-   const [a,b]=points[j-1],[x,y]=points[j]
-   assert.ok(x>=a&&y>=b)
-   area+=(x-a)*(y+b)/2
-  }
-  assert.ok(Math.abs(area-auc)<0.0001)
-  if(mode==='auc')assert.equal(auc,score)
- }
- assert.ok(Math.abs(rocShape(.9,'accuracy').auc-.96504)<.0001)
- assert.throws(()=>rocShape(1.1,'accuracy'))
+test('Empirical ROC uses descending thresholds and groups ties',()=>{
+ const labels=parseVector('0, 0\n1\t1')
+ const result=empiricalROC(labels,parseVector('.1 .4, .35, 8e-1'))
+ assert.equal(result.auc,.75)
+ assert.deepEqual(JSON.parse(JSON.stringify(result.points)),[[0,0],[0,.5],[.5,.5],[.5,1],[1,1]])
+ assert.equal(empiricalROC(labels,[1,1,1,1]).auc,.5)
+ assert.equal(empiricalROC(labels,[0,1,1,2]).auc,.875)
+ assert.equal(empiricalROC(labels,[-2,-1,0,1]).auc,1)
+ assert.equal(empiricalROC(labels,[1,1,0,0]).auc,0)
 })
-test('ROC legend preserves model order, escapes names and grows for larger comparisons',()=>{
- const models=Array.from({length:12},(_,i)=>({name:i?'Rival '+i:'A&B <primary>',color:rocColor(i),...rocShape(.9,'auc')}))
- const svg=rocSVG(models,'auc')
+test('ROC rejects malformed data',()=>{
+ for(const v of ['1,,2','1,','abc','1e500',''])assert.throws(()=>parseVector(v))
+ for(const labels of [[0,0],[1,1],[0,2],[0]])assert.throws(()=>empiricalROC(labels,[0,1]))
+ assert.throws(()=>empiricalROC([0,1],[0,Infinity]))
+ assert.throws(()=>empiricalROC([0,1],[0]))
+})
+test('ROC legend preserves model order and escapes names',()=>{
+ const models=Array.from({length:12},(_,i)=>({name:i?'Rival '+i:'A&B <primary>',color:rocColor(i),...empiricalROC([0,1],[0,1])}))
+ const svg=rocSVG(models)
  assert.equal((svg.match(/<polyline/g)||[]).length,12)
- assert.ok(svg.includes('A&amp;B &lt;primary&gt; (AUC = 0.900)'))
+ assert.ok(svg.includes('A&amp;B &lt;primary&gt; (AUC = 1.000)'))
  assert.ok(svg.lastIndexOf('A&amp;B')<svg.lastIndexOf('Rival 11'))
  assert.ok(svg.includes('height="1003"'))
- assert.match(rocSVG(models.slice(0,1),'accuracy'),/Est\. AUC/)
+ assert.doesNotMatch(rocSVG([]),/<polyline/)
 })
