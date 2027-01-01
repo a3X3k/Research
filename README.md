@@ -54,11 +54,8 @@ These are illustrative charts. The calculator uses a fixed seed and a rising tre
 
 PNG and SVG exports use a white plot background in either theme. The explanation stays on the page. When sharing a chart or table, identify it as an illustration based on assumptions.
 
-## ROC comparison
+## Empirical ROC
 
-[Open the standalone ROC comparison](https://sabhishek.in/Research/#roc). Enter your model first, then add comparison rows. The first model is red and appears first in the legend. Scores can use fractions or percentages. The optional reference example loads eight user-supplied AUC values.
+[Open Empirical ROC](https://sabhishek.in/Research/#roc). Paste the true labels once (0 for negative, 1 for positive). Each model needs a name and one numeric score per sample in the same order. Higher scores indicate stronger evidence for class 1. Separate values with commas, spaces or line breaks. For a micro-average across classes or labels, flatten the binary indicator matrix and each corresponding score matrix in the same order.
 
-- **Accuracy** uses a hypothetical binary model with two normal score distributions of equal variance. The assumed threshold is halfway between their means, so sensitivity and specificity both equal the supplied accuracy. Under these assumptions the standardized separation is 2 Φ⁻¹(accuracy) and the estimated AUC is Φ(√2 Φ⁻¹(accuracy)), where Φ is the standard normal CDF. The legend marks these as estimates. This is not a general conversion from accuracy to AUC.
-- **AUC** uses the supplied area directly. The standardized separation is √2 Φ⁻¹(AUC). In both modes the curve is defined by TPR = Φ(Φ⁻¹(FPR) + separation).
-
-These shapes are illustrative. Scores alone cannot recover empirical threshold data. Use true labels and continuous prediction scores for experimental ROC reporting. The red dashed diagonal indicates chance. Save charts as ROC.png or ROC.svg.
+The chart groups equal scores at each distinct threshold and integrates the resulting ROC points with the trapezoidal rule. Both classes must be present. Accuracy or AUC alone cannot recover these points. The first model appears in red. The dashed diagonal indicates chance. Export as ROC.png or ROC.svg.
