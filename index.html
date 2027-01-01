@@ -167,14 +167,12 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
 #rocGrid{display:grid;grid-template-columns:minmax(320px,.95fr) minmax(0,1.66fr);gap:20px;align-items:start}
 #models{padding:22px}
 #models h2{font-size:20px;letter-spacing:-.6px}
-#models label{font-size:14px;font-weight:600}
-#models input,#models textarea{width:100%;min-width:0;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:15px}
-#models textarea{margin-top:8px;resize:vertical;line-height:1.45;display:block}
+#models input{width:100%;min-width:0;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:11px 8px;font:inherit;font-size:15px}
 #models p{font-size:13px;line-height:1.5;color:var(--muted);margin-top:10px}
-.model{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:16px 0;border-top:1px solid var(--line);padding-top:16px}
-.model textarea{grid-column:1/-1}
-#models .model input{border-left:4px solid var(--series)}
-.model button{padding:8px;border:none;background:transparent;font-size:19px;color:var(--muted)}
+.model,#aucHead{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,29%) 24px;gap:7px;align-items:center;margin-bottom:10px}
+#aucHead{font-size:13px;font-weight:600;margin-top:20px}
+#models .model input:first-child{border-left:4px solid var(--series)}
+.model button{padding:2px;border:none;background:transparent;font-size:19px;color:var(--muted)}
 .model button:hover{color:var(--rose)}
 #addModel{width:100%;background:var(--soft);padding:11px;color:var(--tone)}
 #rocPlot{position:sticky;top:12px}
@@ -219,9 +217,9 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
 </header>
 <main class="wrap">
 <div id="landing">
-<a href="#roc" id="rocLink" aria-label="Empirical ROC">
+<a href="#roc" id="rocLink" aria-label="ROC comparison">
 <svg width="82" height="50" viewBox="0 0 82 50" fill="none" stroke-width="2" aria-hidden="true"><path d="M5 3v42h72" stroke="var(--muted)" stroke-width="1"/><path d="M5 45 77 4" stroke="#ee6576" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M5 45Q9 4 77 4" stroke="var(--tone)"/><path d="M5 45Q5 4 32 4H77" stroke="var(--aqua)"/><path d="M5 45Q22 10 77 4" stroke="var(--rose)"/></svg>
-<div><strong>Empirical ROC</strong><span>Compare models using true labels and prediction scores.</span></div>
+<div><strong>ROC comparison</strong><span>Illustrate ROC curves using model names and AUC scores.</span></div>
 <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
 <div id="home">
 <a class="choice binaryTile" href="#binary" aria-label="Binary results">
@@ -286,13 +284,13 @@ tbody tr:hover{background:color-mix(in srgb,var(--tone) 6%,var(--panel))}
 <a href="#home"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>All categories</a>
 <div id="rocGrid">
 <section id="models">
-<div class="row"><h2><label for="truth" style="font:inherit">True labels</label></h2><button id="clearModels">Clear</button></div>
-<textarea id="truth" rows="2" placeholder="0, 0, 1, 1" spellcheck="false"></textarea>
-<p>Use 0 for negative and 1 for positive. Separate values with commas, spaces or new lines.</p>
-<p>Paste one score per label in the same order. Higher scores should favor class 1.</p>
+<div class="row"><h2>Models</h2><button id="clearModels">Clear</button></div>
+<p>Enter AUC as 0.973 or 97.3%.</p>
+<div id="aucHead" aria-hidden="true"><span>Model name</span><span>AUC</span></div>
 <div id="modelRows"></div>
 <button id="addModel">＋ Add comparison</button>
 <p id="rocFeedback" role="status"></p>
+<p>Each curve illustrates one possible shape for your AUC. Measured curves require labels and prediction scores.</p>
 </section>
 <section class="plot" id="rocPlot">
 <div class="row"><h2>ROC curve</h2><div class="inline"><button data-chart="roc" data-type="png" aria-label="Save ROC PNG" disabled>PNG</button><button data-chart="roc" data-type="svg" aria-label="Save ROC SVG" disabled>SVG</button></div></div>
@@ -475,36 +473,55 @@ function illustrate(target,n){
 function tableText(rows){
  return [['Metric','Scope','Result'],...rows].map(row=>row.join('\t')).join('\n')
 }
-function parseVector(text){
- return text.trim().split(/\s*,\s*|\s+/).map((token,i)=>{
-  requireThat(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(token)&&Number.isFinite(Number(token)),'Check value '+(i+1)+'. Enter a number.')
-  return Number(token)
- })
+function readAUC(value){
+ const m=value.trim().replace(',','.').match(/^(\d*\.?\d+)\s*(%?)$/)
+ requireThat(m,'Enter an AUC such as 0.973 or 97.3%.')
+ const x=Number(m[1]),auc=m[2]||x>1?x/100:x
+ requireThat(auc>=0&&auc<=1,'AUC must be between 0% and 100%.')
+ return auc
 }
-function checkLabels(labels){
- requireThat(labels.every(v=>v===0||v===1),'Use only 0 and 1 for true labels.')
- const positives=labels.reduce((sum,v)=>sum+v,0)
- requireThat(positives>0&&positives<labels.length,'Include both positive and negative samples.')
- return positives
-}
-function empiricalROC(labels,scores){
- const positives=checkLabels(labels),negatives=labels.length-positives
- requireThat(scores.length===labels.length,'Expected '+labels.length+' scores, received '+scores.length+'.')
- requireThat(scores.every(Number.isFinite),'Enter finite prediction scores.')
- const order=scores.map((_,i)=>i).sort((a,b)=>scores[b]-scores[a])
- const points=[[0,0]]
- let tp=0,fp=0,area2=0
- for(let i=0;i<order.length;){
-  const threshold=scores[order[i]],prevTP=tp,prevFP=fp
-  // Include the entire tied group at one threshold.
-  while(i<order.length&&scores[order[i]]===threshold){
-   if(labels[order[i++]])tp++
-   else fp++
+function illustrateROC(name,auc){
+ requireThat(Number.isFinite(auc)&&auc>=0&&auc<=1,'Invalid AUC.')
+ const n=1000
+ let seed=1729
+ for(const c of name)seed=Math.imul(seed^c.codePointAt(0),16777619)>>>0
+ const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)+.5)/4294967296
+ const normal=()=>Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random())
+ const spread=.82+.36*random()
+ const sample=scale=>Array.from({length:n},()=>normal()*scale).sort((a,b)=>b-a)
+ const pos=sample(spread),neg=sample(1)
+ // Each positive contributes a horizontal strip of height 1/n.
+ // Count negatives above each shifted positive to get its left edge.
+ const ranks=new Int32Array(n)
+ function count(shift){
+  let total=0,j=0
+  for(let i=0;i<n;i++){
+   while(j<n&&neg[j]>pos[i]+shift)j++
+   ranks[i]=j
+   total+=j
   }
-  area2+=(fp-prevFP)*(tp+prevTP)
-  points.push([fp/negatives,tp/positives])
+  return total
  }
- return {auc:area2/(2*positives*negatives),points}
+ const target=(1-auc)*n*n
+ let lo=-32,hi=32
+ for(let k=0;k<40;k++){
+  const mid=(lo+hi)/2
+  if(count(mid)>target)lo=mid
+  else hi=mid
+ }
+ // Interpolate adjacent rank configurations for fractional pair counts.
+ const lower=count(hi),base=ranks.slice(),upper=count(lo)
+ const fraction=upper===lower?0:(target-lower)/(upper-lower)
+ const points=[[0,0]]
+ let x=0
+ for(let i=0;i<n;i++){
+  const next=(base[i]+fraction*(ranks[i]-base[i]))/n
+  if(next!==x){points.push([next,i/n]);x=next}
+  if(points.length>1&&points[points.length-2][0]===x)points[points.length-1][1]=(i+1)/n
+  else points.push([x,(i+1)/n])
+ }
+ if(x<1)points.push([1,1])
+ return {auc,points}
 }
 function rocColor(i){
  const colors=['#d62728','#e377c2','#1f77b4','#9467bd','#7f7f7f','#ff7f0e','#2ca02c','#8c564b','#17a5b8','#ad9a09']
@@ -514,7 +531,7 @@ function svgEscape(text){
  return text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
 }
 function rocSVG(models){
- const legend=models.map(m=>m.name+' (AUC = '+m.auc.toFixed(3)+')')
+ const legend=models.map(m=>m.name+' (AUC = '+m.auc.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:8})+')')
  const wide=legend.some(s=>Array.from(s).length>36)
  const left=68,top=18,right=765,bottom=632,W=785
  const lineH=24,boxH=lineH*models.length+10
@@ -525,7 +542,7 @@ function rocSVG(models){
  const H=outside?ly+boxH+12:688
  const x=u=>left+(right-left)*u,y=v=>bottom-(bottom-top)*v
  const label=(a,b,text,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'">'+text+'</text>'
- let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ROC curve comparison" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" fill="#101010"><rect width="100%" height="100%" fill="white"/>'
+ let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Illustrative ROC comparison" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" fill="#101010"><rect width="100%" height="100%" fill="white"/>'
  for(let i=0;i<=5;i++){
   const p=i/5
   s+='<path d="M'+x(p)+' '+bottom+'v5M'+left+' '+y(p)+'h-5" stroke="black"/>'
@@ -533,13 +550,14 @@ function rocSVG(models){
  }
  s+=label((left+right)/2,bottom+43,'False Positive Rate')+'<text transform="translate(19 325) rotate(-90)" text-anchor="middle">True Positive Rate</text>'
  s+='<path d="M68 632L765 18" stroke="#ee1717" stroke-dasharray="9 5" stroke-width="2" fill="none"/>'
- if(!models.length)s+='<rect x="238" y="294" width="357" height="62" rx="8" fill="white" stroke="#ddd"/>'+label(416,330,'Enter labels and prediction scores.')
+ if(!models.length)s+='<rect x="238" y="294" width="357" height="62" rx="8" fill="white" stroke="#ddd"/>'+label(416,330,'Enter a model name and AUC.')
  for(let i=models.length-1;i>=0;i--){
   const m=models[i]
-  const points=m.points.map(([u,v])=>x(u).toFixed(2)+','+y(v).toFixed(2)).join(' ')
+  const points=m.points.map(([u,v])=>x(u).toFixed(5)+','+y(v).toFixed(2)).join(' ')
   s+='<polyline points="'+points+'" fill="none" stroke="'+m.color+'" stroke-width="'+(i?2:2.5)+'" stroke-linejoin="round"><title>'+svgEscape(legend[i])+'</title></polyline>'
  }
  if(models.length){
+  s+='<g fill="#62666c" font-size="12">'+label(right,bottom+43,'Illustrative ROC','end')+'</g>'
   s+='<rect x="'+lx+'" y="'+ly+'" width="'+boxW+'" height="'+boxH+'" fill="white" fill-opacity=".96" stroke="#ccc" rx="4"/>'
   legend.forEach((v,i)=>{
    const cy=ly+17+i*lineH
@@ -577,11 +595,11 @@ function route(){
  $('curveView').setAttribute('aria-pressed',String(curves))
  const info=categories[category]
  document.body.dataset.page=roc?'roc':category
- $('heading').textContent=roc?'Empirical ':info?info+' ':'Which results '
+ $('heading').textContent=roc?'ROC ':info?info+' ':'Which results '
  const accent=document.createElement('em')
- accent.textContent=roc?'ROC':info?(curves?'curves':'performance'):'do you want?'
+ accent.textContent=roc?'comparison':info?(curves?'curves':'performance'):'do you want?'
  $('heading').append(accent)
- document.title=roc?'Empirical ROC · Metric Atlas':info?info+(curves?' curves':' performance')+' · Metric Atlas':'Metric Atlas · Classification calculator'
+ document.title=roc?'ROC comparison · Metric Atlas':info?info+(curves?' curves':' performance')+' · Metric Atlas':'Metric Atlas · Classification calculator'
  if(info){
   task=category==='multiclass'?'single':category==='multilabel'?'multi':'binary'
   $('classes').min=task==='single'?3:2
@@ -813,8 +831,8 @@ let rocImage=''
 function addModel(){
  const row=document.createElement('div')
  row.className='model'
- const label=document.createElement('input'),value=document.createElement('textarea')
- value.rows=3
+ const label=document.createElement('input'),value=document.createElement('input')
+ value.inputMode='decimal'
  value.spellcheck=false
  label.autocomplete=value.autocomplete='off'
  row.append(label,value)
@@ -829,37 +847,34 @@ function addModel(){
 }
 function refreshModels(){
  const models=[],errors=[]
- const truth=$('truth').value.trim()
- let labels
- if(truth){
-  try{labels=parseVector(truth);checkLabels(labels)}
-  catch(e){errors.push(e.message);labels=null}
- }
  Array.from($('modelRows').children).forEach((row,i)=>{
   const [label,value,remove]=row.children
   const color=rocColor(i),title=i?'Comparison '+i:'Your model'
   row.style.setProperty('--series',color)
   label.placeholder=title+' name'
   label.setAttribute('aria-label',label.placeholder)
-  value.placeholder='Prediction scores, e.g. 0.1, 0.4, 0.35, 0.8'
-  value.setAttribute('aria-label',title+' scores')
+  value.placeholder='0.973'
+  value.setAttribute('aria-label',title+' AUC')
   if(remove)remove.setAttribute('aria-label','Remove comparison '+i)
   const name=label.value.trim(),input=value.value.trim()
   if(!name&&!input)return
-  if(!labels){errors.push('Enter true labels first.');return}
   if(i&&!models.length){errors.push('Complete your model first.');return}
-  if(!name||!input){errors.push(title+' needs a name and scores.');return}
-  try{models.push({name,color,...empiricalROC(labels,parseVector(input))})}
+  if(!name||!input){errors.push(title+' needs a name and AUC.');return}
+  try{
+   const auc=readAUC(input)
+   if(row.curve?.auc!==auc||row.curve.name!==name)row.curve={name,...illustrateROC(name,auc)}
+   models.push({...row.curve,color})
+  }
   catch(e){errors.push(title+' — '+e.message)}
  })
- $('rocFeedback').textContent=errors[0]||(labels?labels.length+' samples':'')
+ $('rocFeedback').textContent=errors[0]||''
  rocImage=rocSVG(models)
  $('rocSVG').innerHTML=rocImage
  for(const b of document.querySelectorAll('[data-chart="roc"]'))b.disabled=!models.length||!!errors.length
 }
-$('truth').oninput=$('modelRows').oninput=refreshModels
+$('modelRows').oninput=refreshModels
 $('addModel').onclick=()=>{const field=addModel();refreshModels();field.focus()}
-$('clearModels').onclick=()=>{$('truth').value='';$('modelRows').replaceChildren();addModel();refreshModels();$('truth').focus()}
+$('clearModels').onclick=()=>{$('modelRows').replaceChildren();const field=addModel();refreshModels();field.focus()}
 addModel()
 
 route()
