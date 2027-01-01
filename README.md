@@ -54,8 +54,10 @@ These are illustrative charts. The calculator uses a fixed seed and a rising tre
 
 PNG and SVG exports use a white plot background in either theme. The explanation stays on the page. When sharing a chart or table, identify it as an illustration based on assumptions.
 
-## Empirical ROC
+## ROC comparison
 
-[Open Empirical ROC](https://sabhishek.in/Research/#roc). Paste the true labels once (0 for negative, 1 for positive). Each model needs a name and one numeric score per sample in the same order. Higher scores indicate stronger evidence for class 1. Separate values with commas, spaces or line breaks. For a micro-average across classes or labels, flatten the binary indicator matrix and each corresponding score matrix in the same order.
+[Open ROC comparison](https://sabhishek.in/Research/#roc). Enter each model name and AUC. Use 0.973, 97.3 or 97.3%. Bare values through 1 are fractions. Select **Add comparison** for each additional model.
 
-The chart groups equal scores at each distinct threshold and integrates the resulting ROC points with the trapezoidal rule. Both classes must be present. Accuracy or AUC alone cannot recover these points. The first model appears in red. The dashed diagonal indicates chance. Export as ROC.png or ROC.svg.
+The chart illustrates possible shapes from supplied AUC values. It draws two synthetic score distributions per model using a reproducible seed based on the name. It adjusts their separation and interpolates adjacent ranks to match the requested area. Renaming a model can change the steps. Only the supplied AUC values should be compared. The curve shapes, crossings and threshold performance are illustrative. Actual ROC points require labels and predictions.
+
+The primary curve is red and the dashed line shows chance. Both ROC.png and ROC.svg carry a small illustrative label.
